@@ -1,0 +1,2195 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#040b17">
+<title>Plosali</title>
+<style>:root{color-scheme:dark;--mint:#63f6cf;--iris:#baa7ff;--gold:#ffda86;--flare:#ff806b;--line:#ccedff26;--pad:clamp(10px,2vw,32px);
+ --top:max(var(--pad),env(safe-area-inset-top));--bottom:max(var(--pad),env(safe-area-inset-bottom));
+ --left:max(var(--pad),env(safe-area-inset-left));--right:max(var(--pad),env(safe-area-inset-right))}
+*{box-sizing:border-box}
+body{margin:0;background:#040b17;color:#f4f9ff;font:15px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+body>canvas,#hud{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{pointer-events:none;transition:opacity .32s}
+.idle #hud{opacity:0;transition:opacity 1.35s}
+.idle,.idle #life{cursor:none!important}
+.idle #hud *{pointer-events:none}
+.glass{background:#091422cc;backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 5px 25px #0002}
+.brand,nav,.tools,.eyebrow,.row,.tools button,#tracker,.goal{display:flex;align-items:center}
+.brand,nav{position:absolute;top:var(--top)}
+.brand{left:calc(var(--left) + 126px);font-weight:550;letter-spacing:-1px;gap:9px;font-size:25px;text-shadow:0 2px 8px #000;height:46px}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{width:40px;height:40px;stroke:none}
+button,input{font:inherit;color:inherit}
+button{min-width:44px;min-height:44px;border:none;background:none;cursor:pointer;border-radius:11px;transition:background .16s,color .16s;pointer-events:auto}
+button:hover,button:focus-visible{background:#ffffff19}
+nav{right:var(--right);border-radius:17px;padding:2px}
+nav button{display:grid;place-items:center;width:44px;height:44px}
+nav i{width:1px;height:20px;background:var(--line);margin:0 5px}
+#speed{font-variant-numeric:tabular-nums;font-weight:600}
+body:not(.stopped) .paused,.stopped .playing,[hidden]{display:none!important}
+.mint{--c:var(--mint)}.iris{--c:var(--iris)}.gold{--c:var(--gold)}.flare{--c:var(--flare)}
+b{color:var(--c)}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:1.6px;color:var(--gold);gap:8px}
+#mission{position:absolute;left:50%;transform:translateX(-50%);top:var(--top);padding:0 17px;border-radius:22px;font-size:14px;white-space:nowrap}
+#mission:hover,#mission:focus-visible{background:#102032ed}
+.goal{gap:13px;justify-content:center;height:44px}
+#title{color:#e5edf7;font-size:13px;font-weight:600}
+#score,#amount{font-size:12px;font-variant-numeric:tabular-nums}
+#score{color:#d8e7f8;padding-left:13px;border-left:1px solid #ffffff36;font-weight:600}
+#hint{display:block;font-size:13px;padding-bottom:10px;white-space:normal}
+
+#deck,#tracker,#toast{position:absolute;left:50%;transform:translateX(-50%)}
+#deck{bottom:var(--bottom)}
+.tools{border-radius:22px;padding:7px;gap:4px}
+.tools button{touch-action:none;height:50px;gap:9px;font-size:15px;font-weight:550;padding:0 14px;border:1px solid transparent;border-radius:15px}
+.tools button svg{width:27px;height:27px;color:var(--c);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 35%,transparent))}
+.tools button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 16%,transparent);border-color:color-mix(in srgb,var(--c) 65%,transparent);color:var(--c)}
+kbd{font:11px/18px "Segoe UI",sans-serif;color:#b4c2d4;width:18px;border:1px solid var(--line);border-radius:5px}
+.dial{position:relative;display:grid;place-items:center;width:34px;height:34px;color:var(--c)}
+.dial::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) var(--fill),#ffffff27 0);mask:radial-gradient(transparent 60%,black 63%)}
+.ready .dial{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 45%,transparent))}
+.tools .dial svg{width:21px;height:21px}
+.dial b{position:absolute;right:-4px;bottom:-2px;background:#0b1829;border-radius:50%;font:600 11px/15px system-ui;width:15px}
+.tools small{display:none;font-size:11px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tools button:is([aria-pressed=true],:focus) small{display:block}
+#census{display:grid;gap:6px;color:#dfe8f3;font-size:14px}
+.grass{--c:#b2e485}
+#grassLevel{font-variant-numeric:tabular-nums;text-align:right}
+#census>div{display:grid;grid-template-columns:10px 50px 64px;gap:8px;align-items:center}
+#census i{background:var(--c);height:7px;width:7px;border-radius:50%;box-shadow:0 0 9px var(--c)}
+strong{font-weight:550;color:#f9fbff;text-align:right;font-variant-numeric:tabular-nums}
+#tracker{pointer-events:auto;bottom:calc(var(--bottom) + 96px);font-size:13px;gap:4px;padding-left:16px;border-radius:16px;white-space:nowrap}
+#tracker button,.close{font-size:22px;line-height:30px;width:44px}
+#toast{top:20%;background:#091422dc;padding:6px 13px;border-radius:18px;text-align:center;text-shadow:0 2px 6px black;color:#fff7d9;transition:opacity .4s;opacity:0;font-size:14px}
+#book,#lab{padding:26px;border-radius:22px;color:#eaf4ff;width:min(490px,92vw);max-height:92dvh;overflow:auto;user-select:text;background:#091422ec}
+dialog::backdrop{background:#0006}
+.close{position:absolute;top:12px;right:12px}
+h1,h3{margin:5px 0;letter-spacing:-.5px;font-weight:550}
+p,small{color:#c0cfdf;line-height:1.6}
+#lab{position:fixed;top:calc(var(--top) + 60px);right:var(--right);width:min(365px,100vw - var(--left) - var(--right));padding:16px;max-height:calc(100dvh - var(--top) - var(--bottom) - 60px)}
+#plot{width:100%;background:#ffffff08}
+#tuning{font-size:13px;margin-top:14px}
+summary{cursor:pointer;line-height:44px}
+#lab input,#lab label{min-height:44px}
+#lab label{display:flex;align-items:center}
+#stats{font-size:12px;white-space:pre-wrap}
+#params label{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+#params input{width:108px}
+#defaults,#cancel{padding:6px;background:#ffffff12;margin:5px 6px 0 0}
+#tuning small{font-size:12px}
+.row{font-size:13px;justify-content:space-between;margin-top:10px}
+.row button,input[type=number]{padding:6px 9px;background:#ffffff12;border:1px solid var(--line);border-radius:8px}
+input[type=number]{width:69px}
+#loading,#fail{position:fixed;inset:0;display:grid;place-items:center;background:#040b17;white-space:pre-wrap;padding:30px;font-size:32px}
+#fail{color:#ff897b;font:14px monospace;user-select:text}
+@media(max-width:960px),(max-height:520px){
+ :root{--pad:10px}
+ kbd{display:none}
+ .tools{padding:3px;border-radius:17px;gap:0}
+ .tools button{padding:0 8px;font-size:13px;gap:8px;height:44px;border-radius:13px}
+ .tools button svg{width:22px}
+ nav{padding:0}
+ nav i{margin:0 2px}
+ .brand{font-size:21px;gap:6px}
+ .brand svg{width:32px;height:32px}
+ #mission{padding:0 9px;font-size:13px}
+ #hint{font-size:12px}
+ .goal{gap:6px}
+ #score{padding-left:6px;font-size:11px}
+ #tracker{bottom:auto;top:calc(var(--top) + 56px);font-size:12px;height:34px}
+ #hud:has(#tracker:not([hidden])) .brand{font-size:0;gap:0}
+ #toast{font-size:14px;width:max-content;max-width:90%;top:21%}
+}
+@media(max-width:960px){
+ #mission{top:auto;bottom:calc(var(--bottom) + 69px);max-width:calc(100vw - var(--left) - var(--right))}
+}
+@media(max-width:380px){.goal{gap:6px}#mission{padding:0 8px}.brand{font-size:0;gap:0}.row{flex-wrap:wrap}#lab{padding:12px}}
+@media(max-height:520px) and (min-width:650px){
+ #deck{left:auto;transform:none;right:var(--right)}
+ #mission{top:auto;bottom:var(--bottom);left:var(--left);transform:none}
+ #tracker{top:var(--top)}
+}
+@media(max-height:520px) and (max-width:820px){.brand{font-size:0;gap:0}#tracker{top:calc(var(--top) + 54px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#guard b{display:none}
+#hold{width:21px;height:21px;margin-right:-1px}
+#hold::before{mask:radial-gradient(transparent 49%,black 54%)}
+#amount{color:var(--gold);font-size:16px}
+#lost{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:24px;border-radius:24px;background:#081627ed;display:grid;gap:12px;width:min(355px,94vw)}
+#lost strong{text-align:center;color:var(--gold);font-size:24px}
+#summary{font-size:13px}
+#again{color:var(--mint)}
+
+#mode{position:absolute;left:var(--left);top:var(--top);width:60px;height:60px;border-radius:18px;display:grid;justify-items:center;align-content:center;gap:3px;font:650 10px/12px system-ui;letter-spacing:1px;text-transform:uppercase;touch-action:manipulation}
+#mode svg{width:26px;height:26px}
+#mode[aria-pressed=true]{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,#081425eb)}
+#mode:hover{border-color:currentColor}
+#lure .dial::before,#lure b{display:none}
+#lure .dial svg{width:26px;height:26px}
+@media(max-width:960px),(max-height:520px){.brand{display:none}#tracker{top:calc(var(--top) + 66px)}}
+@media(max-height:520px) and (min-width:820px){#tracker{top:var(--top)}}
+
+@media(max-height:520px) and (min-width:650px){
+ #toast{top:calc(var(--top) + 62px);max-width:62vw}
+}
+
+#level{position:absolute;top:calc(var(--top) + 1px);left:calc(var(--left) + 66px);width:44px;height:44px;font-size:13px;font-weight:600;color:var(--gold);border-radius:15px}
+#level[aria-expanded=true]{border-color:var(--gold)}
+#levels{position:absolute;z-index:2;left:var(--left);top:calc(var(--top) + 66px);padding:4px;width:min(284px,94vw);max-height:calc(100dvh - var(--top) - var(--bottom) - 132px);overflow:auto;pointer-events:auto;touch-action:pan-y;border-radius:16px;background:#081423f5}
+#levels button{display:flex;width:100%;align-items:center;justify-content:space-between;font-weight:550;font-size:14px;padding:0 10px}
+#levels small{font-weight:400;font-size:12px;color:inherit}
+#levels button[aria-pressed=true]{color:var(--gold);background:#ffda8614}
+#levels button:disabled{background:none;cursor:default;color:#909baa}
+@media(max-height:520px) and (min-width:650px){
+ #levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:390px;max-height:calc(100dvh - var(--top) - var(--bottom) - 146px)}
+ #levels button{flex-direction:column;justify-content:center;height:52px}
+}
+@media(max-width:380px){#level{top:calc(var(--top) + 66px);left:var(--left)}#levels{top:calc(var(--top) + 115px);max-height:calc(100dvh - 270px)}}</style>
+</head>
+<body>
+<canvas id="water" aria-label="Living particle aquarium"></canvas><canvas id="life"></canvas>
+<div id="hud">
+  <button id="mode" class="glass" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M7 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-7a1.5 1.5 0 0 1 3 0v8-5a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12 5l-5-7q0-3 3-2Z"/></svg>
+    <span>Move</span>
+  </button>
+  <button id="level" class="glass" aria-label="Choose level" aria-expanded="false" aria-controls="levels">L1</button>
+  <div id="levels" class="glass" role="group" aria-label="Choose level" hidden></div>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true">
+    <g fill="none" stroke-width="2.2"><path stroke="#6fffd4" d="M20 20C7 16 9 1 19 2S32 16 20 20Z"/>
+    <path stroke="#ba9aff" transform="rotate(120 20 20)" d="M20 20C7 16 9 1 19 2S32 16 20 20Z"/>
+    <path stroke="#ff816a" transform="rotate(240 20 20)" d="M20 20C7 16 9 1 19 2S32 16 20 20Z"/></g>
+    <circle cx="20" cy="20" r="3" fill="white"/></svg>Plosali</div>
+  <nav class="glass">
+    <button id="pause" title="Pause (Space)" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="playing" d="M8 5v14m8-14v14" stroke-width="3.4"/><path class="paused" fill="currentColor" d="M6 4l13 8-13 8Z"/></svg></button>
+    <button id="speed" title="Change speed (S)">1×</button>
+    <i></i>
+    <button id="guide" title="Field guide (?)" aria-label="Field guide"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></button>
+    <button id="debug" title="Diagnostics (D)" aria-label="Diagnostics"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></button>
+    <button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  </nav>
+
+  <div id="tracker" class="glass" hidden><span></span><button title="Stop following (Esc)" aria-label="Stop following">×</button></div>
+  <div id="toast" role="status"></div>
+  <button id="mission" class="glass" aria-expanded="false" aria-controls="hint">
+    <span class="goal"><strong id="amount"></strong><span class="dial gold" id="hold" hidden></span><span id="title"></span><span id="score"></span></span>
+    <span id="hint" hidden></span>
+  </button>
+  <button id="lost" class="glass" hidden><strong>Colony lost</strong><span id="summary"></span><span id="again"></span></button>
+  <div id="deck">
+    <div class="glass tools">
+      <button id="lure" class="gold" title="Lure (1) · Drag to herd Vela and Iris" aria-pressed="false">
+        <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="2.5" fill="currentColor"/><path d="M10 10a8.5 8.5 0 0 0 0 12m12 0a8.5 8.5 0 0 0 0-12M6 6a14 14 0 0 0 0 20m20 0a14 14 0 0 0 0-20"/></svg>
+        Lure<kbd>1</kbd></button>
+      <button id="guard" class="iris" title="Guard (2) · Drag a fence or double-tap for a ring" aria-pressed="false">
+        <svg viewBox="0 0 32 32"><path d="M16 2 28 7v7q0 10-12 16Q4 24 4 14V7Z"/><path d="M10 15h3l2-5 3 10 2-5h2"/></svg>
+        Guard<kbd>2</kbd></button>
+      <button id="seed" class="mint" title="Seed (3) · Tap to fertilise bare ground" aria-pressed="false">
+        <svg viewBox="0 0 32 32"><g transform="translate(16,16)"><ellipse cy="-7" rx="4.4" ry="7"/><ellipse cy="-7" rx="4.4" ry="7" transform="rotate(72)"/><ellipse cy="-7" rx="4.4" ry="7" transform="rotate(144)"/><ellipse cy="-7" rx="4.4" ry="7" transform="rotate(216)"/><ellipse cy="-7" rx="4.4" ry="7" transform="rotate(288)"/></g></svg>
+        Seed<kbd>3</kbd></button>
+    </div>
+  </div>
+</div>
+<dialog id="book" class="glass">
+  <button class="close" aria-label="Close">×</button>
+  <div class="eyebrow">PLOSALI</div><h1>Field guide</h1>
+  <p>Leave the water alone and the controls fade. Tap or move to bring them back. In Move mode, drag to pan in any direction, even across the edges. Pinch or scroll to zoom. Tap a gold <b class="gold">Vela</b> to follow it. Tap empty water to let go.</p>
+  <h3>Grow the colony</h3>
+  <p>Keep the target number of Vela for 60 seconds to master a level. A dip resets the ring. Stay for a higher target each minute or tap the level beside Move to choose a harder sea. Your colony and score travel with you. Each Vela earns one point a second. If the last one dies, tap the card to try again.</p>
+  <p>Choose <strong>Aquarium</strong> for hands-off watching. It balances the schools and brings Vela back after five seconds with the emitter on. Return to a numbered level to resume your challenge.</p>
+  <p><b class="mint">Mint</b> multiply where there’s grass and room to grow. Green flecks inside a Vela mean it’s feeding. Watch its core grow and pinch before it divides. Gold fades to blue-grey with hunger.</p>
+  <p>In numbered levels each bite tears up grass. Feeding over bare ground delays its return. Spread the colony across fresh green patches and guide Iris towards red clouds. Hungry colonies can die out.</p>
+  <p><b class="flare">Flare</b> follow Vela scent and feed on Mint. In numbered levels even a whole colony can’t make them swim faster. Only a touch can infect a swimmer. Hungry Vela catch it more easily. A red Vela bursts into <span id="broodCount">720</span> Flare. <b class="iris">Iris</b> hunt Flare, turning each catch into another Iris. They starve without prey. A violet halo means Iris are nearby.</p>
+  <h3>Guide a swimmer</h3>
+  <p>Choose a power to enter <strong>Power</strong> mode. Tap the top-left button or press Q to switch between Move and your last power. Esc returns to Move. Zoom works in both modes.</p>
+  <p><b class="gold">1 · Lure</b> · Drag alongside Vela and Iris to guide them in the direction of your stroke. Sweep violet shoals into Flare. Look for a gold wake. Sweep again whenever you like.</p>
+  <p><b class="iris">2 · Guard</b> · Drag a fence of Iris or double-tap for a small ring. A healthy Vela keeps swimming. Infected Vela flee dense Iris, so cut off their escape.</p>
+  <p>Double-tap a red Vela to sacrifice it. Each Iris cancels one Flare inside. Closing the ring costs some ink, and each Flare inside costs more. Act early while it’s cheap to prevent a full burst in the colony. A purge blooms into protective Iris, feeds the meadow and earns 25 points. Short on ink? The surviving brood still bursts on time. Ink refills in 50 seconds.</p>
+  <p><b class="mint">3 · Seed</b> · Tap bare ground under surviving Mint. Grass normally takes <span id="delay">36</span> seconds to return. Seed saves up to 14 seconds and a burst saves up to <span id="fertile">5</span>. These effects stack. In numbered levels Seed also protects the roots from further delays and helps Mint multiply on the next crop. Each charge refills in 14 seconds.</p>
+  <small>Space pauses · S changes speed · F full screen · D diagnostics</small>
+</dialog>
+<aside id="lab" class="glass" hidden>
+  <button class="close" aria-label="Close diagnostics">×</button><h3>Diagnostics</h3>
+  <div id="census">
+    <div class="gold"><i></i>Vela<strong></strong></div>
+    <div class="mint"><i></i>Mint<strong></strong></div>
+    <div class="iris"><i></i>Iris<strong></strong></div>
+    <div class="flare"><i></i>Flare<strong></strong></div>
+    <div class="grass"><i></i>Grass<span id="grassLevel"></span></div>
+  </div>
+  <pre id="stats"></pre><canvas id="plot" width="480" height="120"></canvas>
+  <div class="row"><button id="step">Step</button><button id="save">Save replay</button><button id="load">Load replay</button></div>
+  <input type="file" id="input" hidden accept=".json">
+  <details id="tuning"><summary>Balance settings</summary>
+    <div id="params"></div>
+    <button id="defaults">Restore defaults</button>
+    <small>Restart to apply changes.</small>
+  </details>
+  <div class="row"><label>Seed <input id="worldSeed" type="number" value="42"></label><label><input type="checkbox" id="emitter" checked> Emitter</label><button id="reset">Restart</button></div>
+  <button id="cancel" hidden>Stop replay here</button>
+</aside>
+<div id="loading">Plosali</div><pre id="fail" hidden></pre>
+<script id="engine" type="text/plain">// Shared by the preview and simulation. Return short unwrapped segments,
+// clipping the last one to the length budget even across a world seam.
+const LURE_RADIUS=165, FLOW_TICKS=90;
+const RING_RADIUS=44, INK_LENGTH=1500, DENSITY=6;
+// One fence Iris of ink buys one cancellation, in addition to the ring.
+const PURGE=1;
+function guardRoute(x,y,path,width,height,ink,hosts=[]) {
+  const budget=ink*INK_LENGTH,segments=[];
+  let length=0;
+  if(!path.length) {
+    let target=null,nearest=36;
+    for(const h of hosts) {
+      const dx=h.x-x,dy=h.y-y;
+      const d=Math.hypot(dx-Math.round(dx/width)*width,dy-Math.round(dy/height)*height);
+      if(d<nearest) {target=h;nearest=d;}
+    }
+    const ring={x:target?.x??x,y:target?.y??y,radius:RING_RADIUS};
+    if(target?.burden) {
+      const needed=target.burden-(target.ring?.count||0);
+      // Closing the ring costs its circumference; each Flare inside then
+      // costs PURGE fence Iris. A purge can't start without the ring.
+      const base=2*Math.PI*RING_RADIUS;
+      const count=Math.min(needed,Math.floor((budget-base)*DENSITY/PURGE+1e-9));
+      if(count<=0) return {ring,target,needed,count:0,cost:0};
+      return {ring,target,needed,count,cost:(base+count*PURGE/DENSITY)/INK_LENGTH};
+    }
+    length=2*Math.PI*RING_RADIUS;
+    return {ring,length,count:budget>=length?Math.ceil(length*DENSITY):0,cost:length/INK_LENGTH};
+  }
+  let a={x,y};
+  if(!budget) return {segments,length,cost:0,count:0};
+  for(const b of path) {
+    const dx=b.x-a.x-Math.round((b.x-a.x)/width)*width;
+    const dy=b.y-a.y-Math.round((b.y-a.y)/height)*height;
+    const d=Math.hypot(dx,dy);
+    if(d>0) {
+      const size=Math.min(d,budget-length);
+      segments.push({x:a.x,y:a.y,dx:dx*size/d,dy:dy*size/d,start:length,size});
+      length+=size;
+      if(length>=budget) break;
+    }
+    a=b;
+  }
+  return {segments,length,cost:length/INK_LENGTH,count:length<.5?0:Math.ceil(length*DENSITY)};
+}
+if(typeof module!=='undefined') module.exports={guardRoute,LURE_RADIUS,FLOW_TICKS,PURGE};
+'use strict';
+// World units are independent of the viewport. The renderer consumes the same
+// packed [x,y,species,heading] array as the collision loop. No DOM or clock.
+const HZ = 20, W = 1920, H = 1080, CELL = 12, NX = W/CELL, NY = H/CELL, N = NX*NY;
+const TAU = 2*Math.PI, COS = new Float32Array(1024), SIN = new Float32Array(1024);
+// Node and browsers can round native sin, cos and atan2 differently.
+// A single differing turn can eventually change a collision or a Guard cost.
+// Use the same arithmetic for every simulation. Rendering can use native trig.
+function sine(a) {
+  // Fold to [-pi/2, pi/2]. The odd Taylor series through x^19 has
+  // truncation error below 3e-16 over this interval.
+  const n=Math.round(a/Math.PI), x=a-n*Math.PI, z=x*x;
+  // Unroll Horner's method here. Each current update samples 144,000 waves.
+  let p=1/355687428096000-z/121645100408832000;
+  p=1/1307674368000-z*p;
+  p=1/6227020800-z*p;
+  p=1/39916800-z*p;
+  p=1/362880-z*p;
+  p=1/5040-z*p;
+  p=1/120-z*p;
+  p=1/6-z*p;
+  const y=x*(1-z*p);
+  return n&1 ? -y : y;
+}
+const cosine=a=>sine(a+Math.PI/2);
+function bearing(y,x) {
+  if(!x && !y) return 0;
+  // Reflect into the first octant, then halve the angle twice so the
+  // atan series only sees arguments up to tan(pi/16), less than 0.2.
+  const u=Math.abs(x), v=Math.abs(y);
+  let t=Math.min(u,v)/Math.max(u,v);
+  t/=1+Math.sqrt(1+t*t);
+  t/=1+Math.sqrt(1+t*t);
+  const z=t*t;
+  let p=1/19-z/21;
+  for(let i=17;i>=3;i-=2) p=1/i-z*p;
+  let a=4*t*(1-z*p);
+  if(v>u) a=Math.PI/2-a;
+  if(x<0) a=Math.PI-a;
+  return y<0 ? -a : a;
+}
+for (let i=0; i<1024; i++) {
+  COS[i] = cosine(TAU*i/1024);
+  SIN[i] = sine(TAU*i/1024);
+}
+const wrap = (x,w) => x<0 ? x+w : x>=w ? x-w : x;
+// A slightly negative float can wrap so close to the far edge that the
+// packed Float32 rounds up to the world width. Keep it in the first cell.
+const packedCoord = (x,w) => {
+  const f=Math.fround(wrap(Math.fround(x),w));
+  return f===w ? 0 : f;
+};
+const delta = (x,w) => x>w/2 ? x-w : x<-w/2 ? x+w : x;
+const distance = (a,b) => Math.hypot(delta(a.x-b.x,W),delta(a.y-b.y,H));
+const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v));
+const BASE = {
+  population: 180000, emitter: true, hunt: .063, competition: 1, regrow: 36,
+  radius: 260, fertile: 5,
+  entry: .00017, incubation: 12, brood: 1440, meal: 1400, hosts: 3,
+  stamina: 55, budding: .85, bite: .16, gestation: 16, swarm: 2, scent: .4, dose: 700
+};
+// Only these keys change on a live switch. Diagnostic settings such
+// as population, fertiliser, bite and incubation belong to the world.
+const normalRules={swarm:0,gestation:11,budding:.93,brood:720,dose:1800,scent:3};
+const LEVELS=[
+  {goal:0,rules:Object.fromEntries([...Object.keys(normalRules),'entry','meal','stamina'].map(k=>[k,BASE[k]]))},
+  // Each level needs more Mint per division, holds less reserve and catches
+  // Flare more easily. Levels 1 and 2 step gently. From Level 3 the steps
+  // grow, mostly in infection risk, because zooming out to the whole map
+  // lets a player spot and ring nearly every red Vela.
+  ...[[90,1550,45],[89,1600,48],[87,1700,62],[85,1800,72],[83,1900,85]].map(([stamina,meal,entry])=>({
+    goal:25,rules:{...normalRules,entry:entry/100000,stamina,meal}
+  }))
+];
+const defaults=level=>({...BASE,...LEVELS[level].rules,level,mastered:0});
+const RULES=Object.freeze(defaults(1));
+// Distance per tick. Pass these to the renderer as well for interpolation.
+const plume=Float64Array.from({length:1024},(_,i)=>.03*(1-i/1024)**4);
+const core=Float64Array.from({length:1024},(_,i)=>.85*(1-i/1024)**12);
+const halfWidth=Int32Array.from({length:32},(_,i)=>Math.floor(Math.sqrt(1023-i*i)));
+// Every normal swimmer deposits the same two radial vector fields, centred
+// on a cell. Store the non-empty runs in row order, including both gains.
+function makePlume(pull) {
+  const vectors=[];
+  for(let y=-31;y<=31;y++) {
+    const half=halfWidth[Math.abs(y)];
+    for(let x=-half;x<=half;x++) {
+      const p=plume[x*x+y*y];
+      vectors.push(x*(p*.8),y*(p*.8),x*(p*pull),y*(p*pull));
+    }
+  }
+  return {pull,vectors:Float64Array.from(vectors)};
+}
+const SPEED = [1.15,2.3,3.85];
+const normal = a => a - TAU*Math.round(a/TAU);
+
+const powers=typeof module==='undefined'?{guardRoute,LURE_RADIUS,FLOW_TICKS}:require('./guard.js');
+const INK_SECONDS=50;
+const OPENING=[1.4,1.3,.3]; // Mint, Iris and Flare school weights in numbered levels
+const POWERS={seed:[2,14]};
+const validPoint=p=>p && Number.isFinite(p.x+p.y) && p.x>=0 && p.x<W && p.y>=0 && p.y<H;
+const HOST_LIMIT=1024; // Safety bound for pathological diagnostic settings.
+class World {
+  constructor(seed=42, overrides={}) {
+    for (const key in overrides) if (!Object.hasOwn(RULES,key)) throw Error('Unknown rule '+key);
+    const level=overrides.level===undefined?1:overrides.level;
+    if(!Number.isInteger(level) || !LEVELS[level]) throw Error('Invalid level');
+    const r = this.rules = {...defaults(level),...overrides};
+    for (const key in r) {
+      const v = r[key];
+      if (key==='emitter' ? typeof v!=='boolean' : !Number.isFinite(v) || v<0) throw Error('Invalid rule '+key);
+    }
+    if (![r.population,r.hosts,r.brood].every(Number.isInteger) || r.population<3 ||
+        r.population>600000 || r.hosts>HOST_LIMIT || r.brood>5000 || !r.incubation || !r.meal) throw Error('Invalid world size or life cycle');
+    if(r.radius>1102 || r.fertile>180) throw Error('Invalid fertiliser');
+    if (r.regrow<1 || r.regrow>180) throw Error('Invalid regrowth delay');
+    if (r.stamina<1 || r.stamina>600 || r.budding>1 || r.bite>1 || r.gestation>600 || r.swarm>10 || r.scent>10 || !r.dose) throw Error('Invalid Vela metabolism');
+    if(!Number.isInteger(r.mastered) || r.mastered>=LEVELS.length || level>r.mastered+1)
+      throw Error('Invalid mastery');
+    this.mastered=r.mastered;
+    this.seed = seed;
+    this.state = (seed>>>0) || 0x7f4a7c15;
+    this.tick = this.n = this.serial = 0;
+    // Leave space for the first grass bloom and broods without throttling
+    // normal births. The same buffers survive a live switch to Aquarium.
+    this.capacity = r.population+Math.max(50000,Math.ceil(r.population*.75));
+    this.data = new Float32Array(this.capacity*4);
+    this.touch = new Int32Array(this.capacity);
+    this.counts = [0,0,0];
+    this.births = new Int32Array(this.capacity);
+    this.grass = new Float32Array(N).fill(1);
+    this.ready = new Float64Array(N);
+    this.stock = 1;
+    this.seeded=new Float32Array(N);
+    this.bites=new Uint32Array(N);
+    this.glowUntil=new Float64Array(N);
+    this.events = [];
+    this.totals = {contacts:0, infections:0, bursts:0, splits:0, arrivals:0, released:0,
+      grazed:0, kills:[0,0,0], immigrants:[0,0,0], guards:0, purges:0, blooms:0, cancelled:0, conversions:0,
+      irisStarved:0, flareStarved:0, fertilised:0, seeds:0,
+      births:0, losses:0, depleted:0, regrown:0, starved:0};
+    this.hosts = [];
+    this.lureX=new Float32Array(N); this.lureY=new Float32Array(N);
+    this.lureUntil=new Float64Array(N);
+    this.trace = new Float32Array(N);
+    this.hostMap = new Uint16Array(N);
+    this.cells = new Int32Array(N*3);
+    this.trail = new Float32Array(N*3);
+    this.field = new Float32Array(N*6);
+    this.scent = new Float32Array(N*3);
+    this.current = new Float32Array(N*2);
+    this.startRun();
+    this.inputs = [];
+    this.shortage=null;
+    this.lastShortage=null;
+    this.cycles=0;
+    // Start in overlapping schools, leaving dark channels between them.
+    // In numbered levels Flare schools start small, so a new colony isn't
+    // flooded before the meadow settles. Aquarium keeps equal schools.
+    const share=r.level ? OPENING : [1,1,1], total=40*(share[0]+share[1]+share[2]);
+    for (let k=0,sum=0; k<120; k++) {
+      const x=this.rand()*W, y=this.rand()*H, a=this.rand()*TAU;
+      const c=cosine(a), s=sine(a);
+      sum+=share[k%3];
+      while (this.n < (k===119 ? r.population : Math.floor(sum*r.population/total))) {
+        const u=(this.rand()+this.rand()+this.rand()-1.5)*158;
+        const v=(this.rand()+this.rand()+this.rand()-1.5)*52;
+        this.spawn(x+c*u-s*v,y+s*u+c*v,k%3,a*1024/TAU+this.rand()*120);
+      }
+    }
+    for(let i=0;i<r.hosts;i++) {
+      const h=this.addHost((.15+.35*(i%3)+.08*(this.rand()-.5))*W,(.25+.25*(i%3)+.12*(this.rand()-.5))*H);
+      h.food=this.rand()*.7;
+    }
+    this.flow();
+  }
+
+  rand() {
+    let s=this.state;
+    s^=s<<13; s^=s>>>17; s^=s<<5;
+    return (this.state=s>>>0)/4294967296;
+  }
+  event(type,h,value=0) {
+    this.events.push({type,tick:this.tick,x:h.x,y:h.y,id:h.id,value});
+    if (this.events.length>96) this.events.shift();
+  }
+  spawn(x,y,s,a) {
+    if (this.n===this.capacity) return false;
+    const i=this.n++, j=i*4, d=this.data;
+    // Clamp after rounding so a coordinate never equals the outer edge.
+    d[j]=packedCoord(x,W); d[j+1]=packedCoord(y,H);
+    d[j+2]=s; d[j+3]=a&1023;
+    this.touch[i]=0;
+    this.counts[s]++;
+    this.cells[this.cell(d[j],d[j+1])*3+s]++;
+    return true;
+  }
+  cell(x,y) { return (x/CELL|0)+(y/CELL|0)*NX; }
+  addHost(x,y) {
+    if(this.hosts.length>=HOST_LIMIT) throw Error("Vela index overflow");
+    const h={id:++this.serial,x:wrap(x,W),y:wrap(y,H),angle:this.rand()*TAU,
+      turn:0,bend:0,vx:0,vy:0,
+      eating:0,lastBite:-100,bites:[],food:0, reserve:1, infectedAt:null, burden:0, guarded:false, swarm:0, born:this.tick, divided:this.tick, generation:1, eaten:0, radius:23};
+    this.hosts.push(h);
+    return h;
+  }
+  scatter(p,s,count,radius) {
+    let made=0;
+    while(made<count) {
+      const a=this.rand()*1024|0, r=Math.sqrt(this.rand())*radius;
+      if(!this.spawn(p.x+COS[a]*r,p.y+SIN[a]*r,s,a)) break;
+      made++;
+    }
+    return made;
+  }
+  // Stream function derivatives form a wrapping, slowly changing current.
+  flow() {
+    const t=this.tick/HZ, f=this.current;
+    f.fill(0);
+    // Oblique waves keep the shoals from settling into a rectangular grid.
+    for (const [kx,ky,amp,v] of [[2,2,.6,.09],[3,-1,.64,-.1],[5,1,.45,.12],
+      [-4,3,.48,-.14],[7,4,.32,.23],[2,-5,.31,-.18],[11,-2,.26,.29],
+      [-8,6,.23,.15],[12,5,.16,-.24],[16,-9,.14,.36]]) {
+      const a=amp/Math.hypot(kx/W,ky/H), u=a*ky/H, w=a*kx/W;
+      for(let y=0,i=0;y<NY;y++) {
+        const b=y*TAU*ky/NY+t*v+ky;
+        for(let x=0;x<NX;x++) {
+          const q=sine(x*TAU*kx/NX+b);
+          f[i++]+=q*u;
+          f[i++]-=q*w;
+        }
+      }
+    }
+  }
+  // Only dormant grass benefits. Subtract from the existing deadline so
+  // repeated bursts stack. Glow encodes strength and has no effect on food.
+  fertilise(h,fertile=this.rules.fertile,seed=false) {
+    const {radius}=this.rules;
+    this.totals.fertilised++;
+    if(!radius || !fertile) return;
+    for(let i=0;i<N;i++) {
+      if(this.grass[i]) continue;
+      const x=delta((i%NX+.5)*CELL-h.x,W),y=delta(((i/NX|0)+.5)*CELL-h.y,H);
+      const d=Math.hypot(x,y)/radius;
+      if(d>1) continue;
+      const strength=1-.8*d*d*(3-2*d);
+      if(seed) this.seeded[i]=Math.max(this.seeded[i],strength);
+      this.ready[i]=Math.max(this.tick,this.ready[i]-Math.round(fertile*HZ*strength));
+      this.glowUntil[i]=Math.max(this.glowUntil[i],this.tick+8*HZ*strength);
+    }
+  }
+  graze() {
+    const {tick,grass,ready,cells}=this;
+    const portion=N/(this.rules.population*35);
+    const delay=Math.ceil(this.rules.regrow*HZ);
+    let sum=0;
+    for(let i=0;i<N;i++) {
+      // Repeated feeding disturbs dormant roots too. Never push recovery
+      // further away than a fresh depletion. Seed protects the next crop.
+      if(!grass[i] && this.bites[i] && !this.seeded[i])
+        ready[i]=Math.min(tick+delay,ready[i]+7*HZ*this.bites[i]);
+      if(!grass[i] && tick>=ready[i]) {
+        grass[i]=1; ready[i]=0; this.totals.regrown++;
+      }
+      if(!grass[i]) continue;
+      // A Vela scoops up grass with its prey. Charge all bites together
+      // on the next grazing pass so particle order cannot change the crop.
+      const amount=(cells[3*i]+160*this.bites[i])*portion/(1+.8*this.seeded[i]);
+      if(amount>=grass[i]) {
+        grass[i]=0; this.seeded[i]=0;
+        ready[i]=tick+delay;
+        this.totals.depleted++;
+      } else grass[i]-=amount;
+      sum+=grass[i];
+    }
+    this.bites.fill(0);
+    this.stock=sum/N;
+  }
+  sense() {
+    const {trail,cells,field,current,hostMap,scent}=this;
+    hostMap.fill(0);
+    for(let i=0;i<trail.length;i++) trail[i]=trail[i]*.8+Math.min(70,cells[i])*.2;
+    for(let i=0;i<N;i++) {
+      const k=3*i,mint=trail[k],iris=trail[k+1],flare=trail[k+2];
+      scent[k]=2.4*this.grass[i]+.02*mint-.06*flare;
+      scent[k+1]=this.rules.level ? .36*flare-.002*iris : iris*(.09-.0014*iris)+.14*flare;
+      scent[k+2]=.009*flare+.10*mint-.06*iris;
+    }
+    // Sample gradients on grid corners. Interpolating the resulting vectors
+    // keeps a school crossing a bin edge from all turning at once.
+    for(let i=0;i<N;i++) {
+      const left=i%NX?i-1:i+NX-1, up=i<NX?i+N-NX:i-NX, diag=up+left-i;
+      for(let s=0;s<3;s++) {
+        const a=scent[3*diag+s], b=scent[3*up+s], c=scent[3*left+s], d=scent[3*i+s];
+        const j=(i*3+s)*2;
+        field[j]=current[i*2]+b+d-a-c;
+        field[j+1]=current[i*2+1]+c+d-a-b;
+      }
+    }
+    // Only Aquarium uses plume overlap.
+    const trace=this.trace;
+    trace.fill(0);
+    if(!this.rules.level) for(const h of this.hosts) {
+      const cx=h.x/CELL|0, cy=h.y/CELL|0;
+      for(let y=-40;y<=40;y++) for(let x=-40;x<=40;x++) {
+        const r2=x*x+y*y;
+        if(r2<1600) trace[wrap(cx+x,NX)+NX*wrap(cy+y,NY)]+=1-r2/1600;
+      }
+    }
+    const {level,scent:pull,swarm}=this.rules;
+    if(level && this.plume?.pull!==pull) this.plume=makePlume(pull);
+    for (let k=0;k<this.hosts.length;k++) {
+      const h=this.hosts[k];
+      let iris=0,flare=0,pressure=0,awayX=0,awayY=0;
+      const cx=h.x/CELL|0, cy=h.y/CELL|0;
+      const range=h.infectedAt===null?4:9;
+      for(let y=-range;y<=range;y++) for(let x=-range;x<=range;x++) {
+        const i=wrap(cx+x,NX)+NX*wrap(cy+y,NY);
+        const r2=x*x+y*y;
+        if (r2<=18) { hostMap[i]=k+1; iris+=cells[i*3+1]; flare+=cells[i*3+2]; }
+        if(h.infectedAt!==null && r2<100) {
+          const strength=1-r2/100;
+          const density=cells[i*3+1]*strength;
+          pressure+=density;
+          awayX-=x*density;
+          awayY-=y*density;
+          field[6*i+2]-=.16*x*strength;
+          field[6*i+3]-=.16*y*strength;
+        }
+      }
+      if(level) {
+        const v=this.plume.vectors;
+        for(let y=-31,j=0;y<=31;y++) {
+          const half=halfWidth[Math.abs(y)], row=NX*wrap(cy+y,NY);
+          let i=(row+wrap(cx-half,NX))*6+2;
+          const end=(row+NX)*6+2;
+          for(let x=-half;x<=half;x++,i+=6) {
+            if(i===end) i-=NX*6;
+            field[i]-=v[j++]; field[i+1]-=v[j++];
+            field[i+2]-=v[j++]; field[i+3]-=v[j++];
+          }
+        }
+      } else for(let y=-31;y<=31;y++) {
+        const half=halfWidth[Math.abs(y)], row=NX*wrap(cy+y,NY);
+        let col=wrap(cx-half,NX);
+        for(let x=-half;x<=half;x++) {
+          const i=row+col, r2=x*x+y*y;
+          if(++col===NX) col=0;
+          const w=plume[r2]*pull+core[r2]*swarm*clamp(trace[i]-1.35,0,1);
+          field[6*i+4]-=x*w;
+          field[6*i+5]-=y*w;
+        }
+      }
+      h.guarded=iris>=24;
+      h.swarm=flare;
+      h.flee=pressure>20?{angle:bearing(awayY,awayX),gain:Math.min(1,(pressure-20)/160)}:null;
+    }
+  }
+  entryChance(h) {
+    // A stray Flare rarely gets in. A swarm pressing on the membrane at once
+    // overwhelms it, so a burst inside a tight colony can spread.
+    const load=h.swarm/this.rules.dose;
+    return Math.min(1,this.rules.entry*(1+load*load)*(1+4*(1-h.reserve)**2));
+  }
+  // Read the previous census throughout a step, then swap grids.
+  particles() {
+    const {data:d,field,cells,hostMap,hosts,touch,rules:r,counts,totals}=this;
+    const next=this.next || new Int32Array(N*3);
+    next.fill(0);
+    const aquariumLoad=r.level ? 0 : this.n/r.population;
+    const starvation=r.level ? .019 : .019*Math.min(1,aquariumLoad*4);
+    const fertility=.13*clamp(1.1-aquariumLoad,0,1);
+    const conversion=r.level ? .055 : .035;
+    const decay=Math.max(0,aquariumLoad-1)*.04;
+    const ration=1/r.meal;
+    // Only Aquarium adjusts hunting and hunger to global species totals.
+    // Index by hunter. Iris (1) eats Flare (2), which eats Mint (0).
+    const attack=r.level?[0,r.hunt*2,r.hunt]:[0,r.hunt*Math.min(1,counts[2]/4200),r.hunt*Math.min(1,counts[0]/15000)];
+    const hunger=r.level?[0,.002,.001]:[0,.003*(.06+Math.min(8,r.competition*counts[1]/2500)),
+      .006*(.12+Math.min(4,r.competition*counts[2]/7000))];
+    const initial=this.n;
+    let out=0, births=0;
+    for(let i=0;i<initial;i++) {
+      const j=i*4;
+      let x=d[j],y=d[j+1],s=d[j+2],a=d[j+3],inside=0;
+      const cell=(x/CELL|0)+(y/CELL|0)*NX, k=cell*3;
+      const enemy=s===0?2:1;
+      const predators=s===1?0:cells[k+enemy];
+      if(hostMap[cell] && s!==1) {
+        const h=hosts[hostMap[cell]-1];
+        const dx=delta(x-h.x,W),dy=delta(y-h.y,H);
+        if(dx*dx+dy*dy<h.radius*h.radius) {
+          inside=h.id;
+          if(s===0 && this.rand()<r.bite) {
+            h.food+=ration; h.eaten++; h.eating+=.25; h.lastBite=this.tick;
+            h.reserve=Math.min(1,h.reserve+(r.level ? .00060 : .00135));
+            if(r.level) this.bites[cell]++;
+            totals.grazed++;
+            counts[s]--;
+            continue;
+          }
+          if(s===2 && touch[i]!==inside && h.infectedAt===null) {
+            totals.contacts++;
+            if(this.rand()<this.entryChance(h)) {
+              this.infect(h);
+              counts[2]--;
+              continue;
+            }
+          }
+        }
+      }
+      const fed=this.grass[cell]>0;
+      const crowd=r.level && s ? r.competition*Math.min(25,cells[k+s]-1)*(s===1 ? .0006 : .0001) : 0;
+      const risk=s===0 ? (fed?0:starvation) : (hunger[s]+crowd)*(.28+3/(3+cells[k+(s===1?2:0)]));
+      const mortality=this.rand();
+      if(mortality<risk+decay) {
+        counts[s]--; totals.losses++;
+        if(mortality<risk && s===1) totals.irisStarved++;
+        if(mortality<risk && s===2) totals.flareStarved++;
+        continue;
+      }
+      if(predators && this.rand()<attack[enemy]*predators/(predators+5)) {
+        counts[s]--; totals.kills[enemy]++;
+        if(s===0 && this.rand()>=conversion) { totals.losses++; continue; }
+        if(s===0) totals.conversions++;
+        counts[enemy]++;
+        s=enemy; inside=0;
+        a=(a+512)&1023;
+      }
+      const t=(k+s)*2;
+      const fx=x/CELL-(x/CELL|0), fy=y/CELL-(y/CELL|0);
+      const right=t+(x>=W-CELL?1-NX:1)*6;
+      const down=(y>=H-CELL?NX-N:NX)*6;
+      const vx=(1-fy)*((1-fx)*field[t]+fx*field[right])+fy*((1-fx)*field[t+down]+fx*field[right+down]);
+      const vy=(1-fy)*((1-fx)*field[t+1]+fx*field[right+1])+fy*((1-fx)*field[t+down+1]+fx*field[right+down+1]);
+      let turn=vy*COS[a]-vx*SIN[a];
+      if(s===1 && this.lureUntil[cell]>this.tick) {
+        const f=(this.lureUntil[cell]-this.tick)/powers.FLOW_TICKS;
+        turn+=f*(this.lureY[cell]*COS[a]-this.lureX[cell]*SIN[a]);
+      }
+      const wander=this.rand()-.5;
+      if(s===0) a=(a+clamp(turn*73,-120,120)+wander*82+.5)&1023;
+      else if(s===1) a=(a+clamp(turn*44,-82,82)+wander*22+13)&1023;
+      else {
+        // Continue through the body, then bank back towards a strong plume.
+        const limit=inside ? 6 : r.level ? 39 : 39+95*clamp(this.trace[cell]-1.35,0,1);
+        a=(a+clamp(turn*31,-limit,limit)+wander*14+.5)&1023;
+      }
+      const speed=SPEED[s]*(!r.level && s===2 ? 1+clamp(this.trace[cell]-1.35,0,1) : 1);
+      x=packedCoord(x+COS[a]*speed,W);
+      y=packedCoord(y+SIN[a]*speed,H);
+      const m=out*4;
+      d[m]=x; d[m+1]=y; d[m+2]=s; d[m+3]=a;
+      if(s===0 && fed) {
+        // A lone Mint has room to spread. With 24 neighbours the cell
+        // cannot support births, even on a freshly seeded crop.
+        const chance=r.level ? .115*Math.max(0,1-(cells[k]-1)/24)*(1+this.seeded[cell]) : fertility;
+        if(this.rand()<chance) this.births[births++]=m;
+      }
+      touch[out]=inside; out++;
+      next[((x/CELL|0)+(y/CELL|0)*NX)*3+s]++;
+    }
+    this.n=out;
+    this.next=cells; this.cells=next;
+    // Only parents on grass reproduce. Append after compaction so newborns
+    // never overwrite a particle that has yet to move.
+    for(let i=0;i<births;i++) {
+      const j=this.births[i];
+      if(this.spawn(d[j],d[j+1],d[j+2],d[j+3]+this.rand()*320-160)) totals.births++;
+    }
+    if (r.emitter && this.tick%HZ===0) for(let s=0;s<3;s++) {
+      if(this.spawn(this.rand()*W,this.rand()*H,s,this.rand()*1024)) totals.immigrants[s]++;
+    }
+  }
+  infect(h) {
+    h.infectedAt=this.tick; h.brood=this.rules.brood; h.burden=1; h.cancelled=0;
+    this.totals.infections++;
+    this.event('infection',h);
+  }
+  swim(h) {
+    // Average multiple bearings so a single dense cell cannot snap the nose
+    // left or right. Velocity and angular momentum both outlast the stimulus.
+    const phase=this.tick*.14+h.id*41;
+    let pull=0, weight=5;
+    for(let j=-4;j<=4;j++) {
+      const a=h.angle+j*.43;
+      const i=this.cell(wrap(h.x+cosine(a)*64,W),wrap(h.y+sine(a)*64,H));
+      const mint=Math.sqrt(this.trail[i*3]);
+      pull+=sine(j*.43)*mint;
+      weight+=mint;
+    }
+    let turn=pull/weight*.16+.018*sine(phase*.34)+.009*cosine(phase);
+    let speed=1.54+.33*sine(phase)+.14*cosine(phase*.43);
+    if(h.flow) {
+      const f=clamp((h.flow.until-this.tick)/powers.FLOW_TICKS,0,1);
+      const gain=f*f*(3-2*f);
+      turn+=(normal(h.flow.angle-h.angle)*.125-turn)*gain;
+      speed+=(4.4-speed)*gain;
+      if(!f) h.flow=null;
+    }
+    if(h.flee) {
+      turn+=(normal(h.flee.angle-h.angle)*.11-turn)*h.flee.gain;
+      speed+=1.4*h.flee.gain;
+    }
+    let pushX=0,pushY=0;
+    for(const b of this.hosts) if (b!==h) {
+      const dx=delta(h.x-b.x,W),dy=delta(h.y-b.y,H);
+      if(dx*dx+dy*dy>=96*96) continue;
+      const d=Math.hypot(dx,dy);
+      const force=((96-d)/56)**2;
+      turn+=sine(bearing(dy,dx)-h.angle)*force*.1;
+      pushX+=force*dx/(d||1); pushY+=force*dy/(d||1);
+    }
+    h.turn+=.17*(clamp(turn,-.087,.087)-h.turn);
+    h.angle+=h.turn;
+    h.bend+=.12*(h.turn*12-h.bend);
+    const ax=speed*cosine(h.angle)+clamp(pushX,-2,2)-h.vx;
+    const ay=speed*sine(h.angle)+clamp(pushY,-2,2)-h.vy;
+    const gain=Math.min(.23,.18/(Math.hypot(ax,ay)||1));
+    h.vx+=ax*gain; h.vy+=ay*gain;
+    h.x=wrap(h.x+h.vx,W); h.y=wrap(h.y+h.vy,H);
+    const size=21+Math.min(h.food,1)*4+4*h.burden/Math.max(1,h.brood||1);
+    h.radius+=.12*(size-h.radius);
+  }
+  life() {
+    const {hosts,rules:r,totals}=this;
+    for(const h of [...hosts]) {
+      this.swim(h);
+      if(h.infectedAt!==null) {
+        const age=(this.tick-h.infectedAt)/(r.incubation*HZ);
+        if(h.ring) {
+          // Containment holds the current burden until contact. A partial
+          // strike subtracts only its kills from the original growth curve.
+          if(this.tick<h.ring.end) continue;
+          const n=h.ring.count;
+          h.ring=null;
+          totals.cancelled+=n; h.cancelled+=n;
+          h.burden-=n;
+          if(!h.burden) {
+            const bloom=this.scatter(h,1,Math.min(1800,150+Math.round(1.5*h.cancelled)),h.radius);
+            this.fertilise(h);
+            totals.purges++;totals.blooms+=bloom;
+            this.scoreTicks+=25*HZ;
+            hosts.splice(hosts.indexOf(h),1);
+            this.event('purge',h,bloom);
+            continue;
+          }
+        } else h.burden=Math.floor(Math.pow(h.brood,Math.min(1,age)))-h.cancelled;
+        if(age>=1) {
+          const made=this.scatter(h,2,h.brood-h.cancelled,h.radius);
+          this.fertilise(h);
+          totals.released+=made; totals.bursts++;
+          hosts.splice(hosts.indexOf(h),1);
+          this.event('burst',h,made);
+        }
+      } else {
+        h.reserve=Math.max(0,h.reserve-1/(HZ*r.stamina));
+        if(h.reserve===0) {
+          hosts.splice(hosts.indexOf(h),1);
+          totals.starved++; this.event('starved',h);
+          continue;
+        }
+        h.food=Math.min(h.food,1.6);
+        if(h.food>=1 && hosts.length<HOST_LIMIT && this.tick-h.divided>=HZ*r.gestation) {
+          const child=this.addHost(h.x-30*cosine(h.angle),h.y-30*sine(h.angle));
+          child.angle=h.angle+Math.PI;
+          h.food-=1; h.divided=this.tick; child.generation=h.generation+1;
+          // Both swimmers pay the same cost for division.
+          h.reserve=child.reserve=h.reserve*r.budding;
+          totals.splits++; this.event('split',h,child.id);
+        }
+      }
+    }
+    while(this.flows.length && this.flows[0].tick<=this.tick-40) this.flows.shift();
+  }
+  // Hysteresis separates shortages from recoveries.
+  survival() {
+    const load=this.n/this.rules.population;
+    if(!this.shortage && load<.26) {
+      this.shortage={start:this.tick,initial:this.hosts.length,lastId:this.serial};
+      this.event('shortage',{x:0,y:0});
+    }
+    if(!this.shortage) return;
+    const q=this.shortage;
+    q.alive=this.hosts.filter(h=>h.id<=q.lastId).length;
+    if(load>=.55) {
+      this.lastShortage={...q,end:this.tick};
+      this.shortage=null;
+      this.cycles++;
+      this.event('recovery',{x:0,y:0});
+    }
+  }
+  step() {
+    this.tick++;
+    this.ink=Math.min(1,this.ink+1/(HZ*INK_SECONDS));
+    for(const queue of Object.values(this.refills)) if(queue[0]<=this.tick) queue.shift();
+    for(const h of this.hosts) {
+      h.eating*=.75;
+      if(h.bites[0]?.tick<=this.tick-36) h.bites.shift();
+    }
+    const green=this.stock;
+    if(this.tick%10===0) this.flow();
+    this.graze(); this.sense(); this.particles();
+    // At most four visible mouthfuls, each tied to an actual bite. Keep
+    // their timestamps in the snapshot even when display frames are skipped.
+    for(const h of this.hosts) if(h.lastBite===this.tick &&
+        this.tick-(h.bites.at(-1)?.tick??-100)>=9) {
+      h.bites.push({tick:this.tick,rate:Math.min(1,Math.sqrt(h.eating/4))});
+    }
+    this.life(); this.survival(); this.objective();
+    if(green>=.15 && this.stock<.15) this.event('lowGrass',{x:0,y:0});
+  }
+  charges() {
+    const charges={guard:{fill:this.ink,left:(1-this.ink)*INK_SECONDS}};
+    for(const [id,[max,seconds]] of Object.entries(POWERS)) {
+      const queue=this.refills[id], left=queue.length?(queue[0]-this.tick)/HZ:0;
+      charges[id]={count:max-queue.length,left,fill:1-left/seconds};
+    }
+    return charges;
+  }
+  stats() {
+    return {tick:this.tick,level:this.rules.level,mastered:this.mastered,masteryTicks:this.masteryTicks,counts:[...this.counts],hosts:this.hosts.length,grass:this.stock,
+      shortage:this.shortage && {...this.shortage},lastShortage:this.lastShortage,cycles:this.cycles,
+      hungry:this.hosts.filter(h=>h.reserve<.3).length,
+      infected:this.hosts.filter(h=>h.infectedAt!==null).length,...this.totals,
+      kills:[...this.totals.kills],immigrants:[...this.totals.immigrants],
+      points:Math.floor(this.scoreTicks/HZ),tier:this.tier,best:this.best,lost:this.lost,held:this.held,charges:this.charges()};
+  }
+  startRun() {
+    this.masteryTicks=0;
+    this.tier=LEVELS[this.mastered||1].goal+1;
+    this.held=this.scoreTicks=0;
+    this.best=this.rules.hosts;
+    this.started=this.tick;
+    this.lost=null;
+    this.flows=[];
+    this.ink=1;
+    this.refills={seed:[]};
+  }
+  restart() {
+    this.startRun();
+    for(let i=0;i<this.rules.hosts;i++) {
+      const h=this.addHost(this.rand()*W,this.rand()*H);
+      this.totals.arrivals++;
+      this.event('arrival',h);
+    }
+  }
+  goal() {
+    const {level}=this.rules;
+    if(!level) return {target:0,title:'Aquarium',hint:'Watch the water or choose a level to play.'};
+    if(level>this.mastered) {
+      const target=LEVELS[level].goal;
+      return {target,title:'Hold · '+Math.ceil((60*HZ-this.masteryTicks)/HZ)+' s',
+        hint:'Keep '+target+' Vela for 60 seconds to '+(level===5?'master Level 5.':'unlock Level '+(level+1)+'.')};
+    }
+    return {target:this.tier,title:'Hold · '+Math.ceil((60*HZ-this.held)/HZ)+' s',
+      hint:'Keep at least '+this.tier+' Vela for 60 seconds. A dip resets the clock.'};
+  }
+  objective() {
+    const count=this.hosts.length;
+    if(this.lost) {
+      if(!this.rules.level && this.rules.emitter && this.tick-this.lost.tick>=5*HZ) this.restart();
+      return;
+    }
+    if(!count && this.rules.hosts) {
+      this.lost={tick:this.tick,tier:this.goal().target,best:this.best,seconds:(this.tick-this.started)/HZ,
+        points:Math.floor(this.scoreTicks/HZ)};
+      return;
+    }
+    this.scoreTicks+=count;
+    this.best=Math.max(this.best,count);
+    const {level}=this.rules;
+    // Time away cannot earn a hold. A dip still breaks continuity.
+    if(count<this.tier) this.held=0;
+    if(this.mastered+1<LEVELS.length && count<LEVELS[this.mastered+1].goal) this.masteryTicks=0;
+    if(!level) return;
+    if(level>this.mastered) {
+      const target=LEVELS[level].goal;
+      this.masteryTicks=count>=target?this.masteryTicks+1:0;
+      if(this.masteryTicks===60*HZ) {
+        this.mastered=level;
+        this.masteryTicks=0;
+        if(this.tier<=target) {this.tier=target+1;this.held=0;}
+        this.scoreTicks+=100*level*HZ;
+        this.event('mastery',{x:0,y:0},level);
+      }
+      return;
+    }
+    this.held=count>=this.tier?this.held+1:0;
+    if(this.held>=60*HZ) {
+      const bonus=100*(this.tier-LEVELS[this.mastered].goal+1);
+      this.scoreTicks+=bonus*HZ;
+      this.event('goal',{x:0,y:0},bonus);
+      this.tier++; this.held=0;
+    }
+  }
+  herd(start,path) {
+    let a=start;
+    for(const b of path) {
+      const dx=delta(b.x-a.x,W),dy=delta(b.y-a.y,H),len=Math.hypot(dx,dy);
+      if(!len) continue;
+      const u=dx/len,v=dy/len;
+      for(const h of this.hosts) {
+        const x=delta(b.x-h.x,W),y=delta(b.y-h.y,H),d=Math.hypot(x,y);
+        const along=x*u+y*v;
+        // Wide rear cone, clipped to a capsule along this segment.
+        const nearest=clamp(along,0,len);
+        if(along<.12*d || Math.hypot(x-u*nearest,y-v*nearest)>powers.LURE_RADIUS) continue;
+        const k=.34/(d||1);
+        h.flow={angle:bearing(v+k*y,u+k*x),until:this.tick+powers.FLOW_TICKS};
+      }
+      // Stamp wrapped cell centres inside the same rear cone and capsule.
+      for(let i=0;i<N;i++) {
+        const x=delta(b.x-(i%NX+.5)*CELL,W),y=delta(b.y-((i/NX|0)+.5)*CELL,H);
+        const along=x*u+y*v, nearest=clamp(along,0,len);
+        if(along<0 || (x-u*nearest)**2+(y-v*nearest)**2>powers.LURE_RADIUS**2) continue;
+        const d=Math.hypot(x,y);
+        if(along<.12*d) continue;
+        const k=.34/(d||1);
+        this.lureX[i]=5*(u+k*x); this.lureY[i]=5*(v+k*y);
+        this.lureUntil[i]=this.tick+powers.FLOW_TICKS;
+      }
+      this.flows.push({x:a.x,y:a.y,dx,dy,tick:this.tick});
+      a=b;
+    }
+    // Paused strokes share a tick. Bound the visual trail even then.
+    if(this.flows.length>1024) this.flows.splice(0,this.flows.length-1024);
+    return a!==start;
+  }
+  guard({segments,length,ring,target,count}) {
+    if(target) {
+      // Keep homing Iris separate from free swimmers. They can't also eat
+      // passing Flare or starve while crossing the gap to the membrane.
+      target.ring={count,start:this.tick,end:Math.min(this.tick+10,
+        target.infectedAt+Math.ceil(this.rules.incubation*HZ))};
+      this.totals.guards+=count;
+      return;
+    }
+    for(let i=0,j=0;i<count;i++) {
+      const d=(i+.5)*length/count;
+      if(ring) {
+        const a=TAU*d/length;
+        this.spawn(ring.x+cosine(a)*ring.radius,ring.y+sine(a)*ring.radius,1,this.rand()*1024);
+      } else {
+        while(d>segments[j].start+segments[j].size) j++;
+        const a=segments[j], f=(d-a.start)/a.size;
+        this.spawn(a.x+a.dx*f+12*(this.rand()-.5),a.y+a.dy*f+12*(this.rand()-.5),1,this.rand()*1024);
+      }
+      this.totals.guards++;
+    }
+  }
+  cast(tool,x,y,path=[]) {
+    const p={x,y};
+    if(tool==='level') {
+      if(!Number.isInteger(x) || !LEVELS[x] || x>this.mastered+1 || x===this.rules.level) return false;
+      Object.assign(this.rules,LEVELS[x].rules,{level:x});
+      this.inputs.push({tick:this.tick,tool,x,y:0});
+      return true;
+    }
+    if(tool==='restart' && this.lost) {
+      this.inputs.push({tick:this.tick,tool,x:0,y:0});
+      this.restart();
+      return true;
+    }
+    if(typeof tool!=='string' || this.lost || !validPoint(p) || !Array.isArray(path) ||
+       path.length>1024 || !path.every(validPoint)) return false;
+    const action={tick:this.tick,tool,x,y,path:path.map(({x,y})=>({x,y}))};
+    if(tool==='guard') {
+      const stroke=powers.guardRoute(x,y,path,W,H,this.ink,this.hosts);
+      if(!stroke.count || stroke.target?.ring || (!stroke.target && this.n+stroke.count>this.capacity)) return false;
+      this.ink=stroke.cost>=this.ink-1e-12?0:this.ink-stroke.cost;
+      action.ink=stroke.cost;
+      this.guard(stroke);
+      if(stroke.ring) Object.assign(p,stroke.ring);
+    } else if(tool==='lure') {
+      if(!this.herd(p,action.path)) return false;
+    } else {
+      if(!Object.hasOwn(POWERS,tool) || this.refills[tool].length>=POWERS[tool][0]) return false;
+      const queue=this.refills[tool];
+      queue.push((queue.at(-1)??this.tick)+HZ*POWERS[tool][1]);
+    }
+    this.inputs.push(action);
+    if(tool!=='lure') this.event(tool,p);
+    if(tool==='seed') {this.totals.seeds++;this.fertilise(p,14,true);}
+    return true;
+  }
+}
+if(typeof module!=='undefined') module.exports={World,HZ,W,H,RULES,LEVELS,defaults,SPEED,delta,distance};
+// Stepping is requested by the display. Transfer snapshots, never the live array.
+let world;
+onmessage=({data:m})=>{
+  try {
+    if (m.reset) world=new World(m.seed,m.rules);
+    const w=world;
+    const ok=m.cast ? w.cast(m.cast.tool,m.cast.x,m.cast.y,m.cast.path) : true;
+    const start=performance.now();
+    for(let i=0;i<m.steps;i++) w.step();
+    const elapsed=performance.now()-start;
+    const buffer=m.buffer?.byteLength>=w.data.byteLength ? m.buffer : new ArrayBuffer(w.data.byteLength);
+    const packed=new Float32Array(buffer,0,w.n*4);
+    packed.set(w.data.subarray(0,w.n*4));
+    const grass=new Uint8Array(N*3);
+    for(let i=0;i<N;i++) {
+      grass[3*i]=Math.round(w.grass[i]*255);
+      grass[3*i+2]=w.grass[i]?0:Math.round(255*clamp(1-(w.ready[i]-w.tick)/(10*HZ),0,1));
+      grass[3*i+1]=Math.round(255*Math.max(.42*w.seeded[i],clamp((w.glowUntil[i]-w.tick)/(8*HZ),0,1)));
+    }
+    postMessage({packed,grass,speeds:SPEED,hosts:w.hosts,stats:w.stats(),events:w.events.filter(e=>e.tick>w.tick-HZ*3),
+      flows:w.flows,goal:w.goal(),rules:w.rules,defaults:defaults(w.rules.level),goals:LEVELS.map(l=>l.goal),seed:w.seed,ok,action:m.cast && ok?w.inputs.at(-1):null,elapsed},[buffer,grass.buffer]);
+  } catch(e) { postMessage({error:e.stack}); }
+};</script>
+<script>// Shared by the preview and simulation. Return short unwrapped segments,
+// clipping the last one to the length budget even across a world seam.
+const LURE_RADIUS=165, FLOW_TICKS=90;
+const RING_RADIUS=44, INK_LENGTH=1500, DENSITY=6;
+// One fence Iris of ink buys one cancellation, in addition to the ring.
+const PURGE=1;
+function guardRoute(x,y,path,width,height,ink,hosts=[]) {
+  const budget=ink*INK_LENGTH,segments=[];
+  let length=0;
+  if(!path.length) {
+    let target=null,nearest=36;
+    for(const h of hosts) {
+      const dx=h.x-x,dy=h.y-y;
+      const d=Math.hypot(dx-Math.round(dx/width)*width,dy-Math.round(dy/height)*height);
+      if(d<nearest) {target=h;nearest=d;}
+    }
+    const ring={x:target?.x??x,y:target?.y??y,radius:RING_RADIUS};
+    if(target?.burden) {
+      const needed=target.burden-(target.ring?.count||0);
+      // Closing the ring costs its circumference; each Flare inside then
+      // costs PURGE fence Iris. A purge can't start without the ring.
+      const base=2*Math.PI*RING_RADIUS;
+      const count=Math.min(needed,Math.floor((budget-base)*DENSITY/PURGE+1e-9));
+      if(count<=0) return {ring,target,needed,count:0,cost:0};
+      return {ring,target,needed,count,cost:(base+count*PURGE/DENSITY)/INK_LENGTH};
+    }
+    length=2*Math.PI*RING_RADIUS;
+    return {ring,length,count:budget>=length?Math.ceil(length*DENSITY):0,cost:length/INK_LENGTH};
+  }
+  let a={x,y};
+  if(!budget) return {segments,length,cost:0,count:0};
+  for(const b of path) {
+    const dx=b.x-a.x-Math.round((b.x-a.x)/width)*width;
+    const dy=b.y-a.y-Math.round((b.y-a.y)/height)*height;
+    const d=Math.hypot(dx,dy);
+    if(d>0) {
+      const size=Math.min(d,budget-length);
+      segments.push({x:a.x,y:a.y,dx:dx*size/d,dy:dy*size/d,start:length,size});
+      length+=size;
+      if(length>=budget) break;
+    }
+    a=b;
+  }
+  return {segments,length,cost:length/INK_LENGTH,count:length<.5?0:Math.ceil(length*DENSITY)};
+}
+if(typeof module!=='undefined') module.exports={guardRoute,LURE_RADIUS,FLOW_TICKS,PURGE};
+'use strict';
+const W=1920,H=1080,HZ=20,TAU=2*Math.PI;
+const wrap=(x,w)=>(x%w+w)%w;
+const delta=(x,w)=>wrap(x+w/2,w)-w/2;
+const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+const fullVS=`#version 300 es
+out vec2 uv;
+void main(){
+  uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(uv*2.-1.,0.,1.);
+}`;
+const dotVS=`#version 300 es
+layout(location=0) in vec4 agent;
+out vec3 colour;
+uniform vec4 view;
+uniform vec3 draw;
+uniform vec3 speeds;
+void main(){
+  float a=agent.w*.006135923;
+  float f=fract(float(gl_VertexID)*.618034);
+  vec2 wp=(agent.xy+draw.y*vec2(cos(a),sin(a))*speeds[int(agent.z)])/vec2(1920,1080);
+  vec2 p=fract(wp-view.xy+.5)-.5;
+  // At cover scale a sprite can straddle both edges. Only its
+  // neighbouring images can contribute, even when the camera wraps.
+  // Zoomed out past cover, the world is letterboxed and drawn once on that axis.
+  if(((gl_InstanceID&1)!=0 && view.z<.999) || ((gl_InstanceID&2)!=0 && view.w<.999)) {
+    gl_Position=vec4(2,2,0,1); gl_PointSize=0.; colour=vec3(0); return;
+  }
+  if((gl_InstanceID&1)!=0) p.x+=p.x<0.?1.:-1.;
+  if((gl_InstanceID&2)!=0) p.y+=p.y<0.?1.:-1.;
+  p*=view.zw;
+  gl_Position=vec4(p*vec2(2,-2),0,1);
+  gl_PointSize=draw.x*(.78+.55*f);
+  vec3 rgb=agent.z<.5 ? vec3(1,0,0) : agent.z<1.5 ? vec3(0,1,0) : vec3(0,0,1);
+  if(draw.z>.5) colour=rgb*(.023+.042*f);
+  else {
+    vec3 tint=agent.z<.5 ? vec3(.15,1.,.8) : agent.z<1.5 ? vec3(.51,.46,1.) : vec3(1.,.26,.16);
+    colour=tint*(.115+.48*f*f);
+  }
+}`;
+const dotFS=`#version 300 es
+precision highp float;
+in vec3 colour;
+out vec4 pixel;
+void main(){
+  vec2 p=gl_PointCoord*2.-1.;
+  pixel=vec4(colour*max(0.,1.-dot(p,p)),1.);
+}`;
+const decayFS=`#version 300 es
+precision highp float;
+uniform sampler2D tex;
+in vec2 uv;
+out vec4 pixel;
+void main(){
+  vec2 d=1./vec2(textureSize(tex,0));
+  vec3 p=texture(tex,uv).rgb*.60;
+  p+=.07*(texture(tex,uv+d.xy).rgb+texture(tex,uv-d.xy).rgb+
+          texture(tex,uv+vec2(d.x,-d.y)).rgb+texture(tex,uv+vec2(-d.x,d.y)).rgb);
+  pixel=vec4(max(vec3(0),p-.002),1.);
+}`;
+const waterFS=`#version 300 es
+precision highp float;
+uniform sampler2D tex;
+uniform sampler2D meadow;
+uniform float exposure;
+uniform vec4 view;
+in vec2 uv;
+out vec4 pixel;
+float hash(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+vec3 dye(vec3 c) {
+  return c.x*vec3(.015,.94,.76)+c.y*vec3(.39,.24,1.)+c.z*vec3(1.,.145,.064);
+}
+void main(){
+  vec2 p=vec2(uv.x-.5,.5-uv.y);
+  vec2 q=p/view.zw+view.xy;
+  // Outside the world's rectangle when zoomed all the way out.
+  vec2 beyond=abs(p)-.5*min(view.zw,vec2(1));
+  if(max(beyond.x,beyond.y)>0.) {
+    float edge=exp(-max(beyond.x,beyond.y)*90.);
+    pixel=vec4(vec3(.004,.009,.018)+vec3(.02,.06,.07)*edge,1);
+    return;
+  }
+  vec3 field=texture(meadow,q).rgb;
+  vec2 root=fract(q)*vec2(1920.,1080.);
+  float spore=pow(hash(floor(root*.76)),20.);
+  q.y=1.-q.y;
+  vec3 s=textureLod(tex,q,0.).rgb;
+  vec3 mid=textureLod(tex,q,2.2).rgb;
+  vec3 wide=textureLod(tex,q,4.3).rgb;
+  vec3 air=textureLod(tex,q,6.4).rgb;
+  vec3 light=s*1.26+mid*.63+wide*.79+air*.66;
+  vec3 col=vec3(.007,.019,.043)+dye(light)*exposure;
+  col+=field.g*vec3(.055,.16,.065);
+  col+=field.b*vec3(.044,.11,.031)*(.72+spore*4.);
+  col+=field.r*vec3(.035,.146,.077)*(.7+spore*2.2+.24*sin(6.283185*(8.*q.x)+sin(6.283185*7.*q.y)));
+  col+=vec3(.01,.043,.065)*(.6+.4*sin(6.283185*(q.x*2.+q.y)));
+  col+=dye(s*s)*.48;
+  col=1.-exp(-col);
+  col*=1.-.64*dot(p,p);
+  col+=(hash(gl_FragCoord.xy)-.5)*.019;
+  pixel=vec4(col,1);
+}`;
+
+function createWater(canvas) {
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false});
+  if(!gl) throw Error('Enable hardware acceleration and WebGL 2 in Edge or Chrome to run Plosali.');
+  const shader=(type,source)=>{
+    const s=gl.createShader(type);
+    gl.shaderSource(s,source); gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  function program(vs,fs) {
+    const p=gl.createProgram();
+    gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));
+    gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    return {p,view:gl.getUniformLocation(p,'view'),draw:gl.getUniformLocation(p,'draw')};
+  }
+  const dots=program(dotVS,dotFS), fade=program(fullVS,decayFS), water=program(fullVS,waterFS);
+  const exposure=gl.getUniformLocation(water.p,'exposure');
+  const speeds=gl.getUniformLocation(dots.p,'speeds');
+  gl.useProgram(water.p);
+  gl.uniform1i(gl.getUniformLocation(water.p,'meadow'),1);
+  gl.activeTexture(gl.TEXTURE1);
+  const meadow=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,meadow);
+  gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGB8,W/12,H/12);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.activeTexture(gl.TEXTURE0);
+  const vbo=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+  function layer() {
+    const tex=gl.createTexture(), fb=gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texStorage2D(gl.TEXTURE_2D,11,gl.RGBA8,W,H);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error('Trail texture unavailable');
+    return {tex,fb};
+  }
+  let a=layer(),b=layer(),n=0;
+  function points(view,size,dt,deposit) {
+    gl.useProgram(dots.p);
+    gl.uniform4f(dots.view,...view);
+    gl.uniform3f(dots.draw,size,dt,deposit);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE,gl.ONE);
+    const copies=view[2]<1.02 || view[3]<1.02 ? 4 : 1;
+    gl.drawArraysInstanced(gl.POINTS,0,n,copies);
+    gl.disable(gl.BLEND);
+  }
+  return {
+    reset() {
+      for(const l of [a,b]) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER,l.fb); gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+    },
+    deposit({packed,grass,speeds:motion}) {
+      gl.useProgram(dots.p);
+      gl.uniform3fv(speeds,motion);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W/12,H/12,gl.RGB,gl.UNSIGNED_BYTE,grass);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+      gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STREAM_DRAW);
+      n=packed.length/4;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,b.fb);
+      gl.viewport(0,0,W,H);
+      gl.bindTexture(gl.TEXTURE_2D,a.tex);
+      gl.useProgram(fade.p); gl.drawArrays(gl.TRIANGLES,0,3);
+      points([.5,.5,1,1],3.2,0,1);
+      [a,b]=[b,a];
+      gl.bindTexture(gl.TEXTURE_2D,a.tex); gl.generateMipmap(gl.TEXTURE_2D);
+    },
+    render(cam,dt) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.useProgram(water.p);
+      gl.uniform1f(exposure,Math.min(3.4,Math.max(1,Math.sqrt(145000/Math.max(n,1)))));
+      const view=cam.projection;
+      gl.uniform4f(water.view,...view);
+      gl.bindTexture(gl.TEXTURE_2D,a.tex); gl.drawArrays(gl.TRIANGLES,0,3);
+      points(view,Math.max(1.25,2.25*cam.unit*cam.dpr),dt,0);
+    }
+  };
+}
+// All decorations are pure functions of world time and identity, including
+// the membranes, flagella and the constellation of copies within a Vela.
+// The camera and the animals use the same delayed playhead. Hold a few
+// actual poses to absorb variations in the worker's completion time.
+const poses=[];
+function recordPose(frame,reset) {
+  if(reset) poses.length=0;
+  if(poses.at(-1)?.tick===frame.stats.tick) poses.pop();
+  poses.push({tick:frame.stats.tick,hosts:frame.hosts,byId:new Map(frame.hosts.map(h=>[h.id,h]))});
+  if(poses.length>5) poses.shift();
+}
+function swimmers(tick) {
+  const i=poses.findIndex(p=>p.tick>=tick);
+  if(i<=0) return poses[i===0?0:poses.length-1].hosts;
+  const a=poses[i-1],b=poses[i],f=(tick-a.tick)/(b.tick-a.tick);
+  return b.hosts.map(h=>{
+    const prev=a.byId.get(h.id);
+    if(!prev) return h;
+    const mix=k=>prev[k]+(h[k]-prev[k])*f;
+    return {...h,x:wrap(prev.x+delta(h.x-prev.x,W)*f,W),y:wrap(prev.y+delta(h.y-prev.y,H)*f,H),
+      angle:mix('angle'), bend:mix('bend'), radius:mix('radius'),food:mix('food'),reserve:mix('reserve')};
+  });
+}
+// OKLab endpoints for a depleted, healthy and infected swimmer.
+function velaPalette(reserve,infection) {
+  const ease=x=>x*x*(3-2*x);
+  const fed=ease(clamp((reserve-.07)/.53,0,1)), red=ease(clamp(infection,0,1));
+  const mix=(a,b,c)=>a.map((v,i)=>(v+(b[i]-v)*fed)*(1-red)+c[i]*red);
+  return {red,
+    hue:mix([.72264,-.02957,-.05087],[.86768,.02209,.12411],[.68075,.18025,.10427]),
+    rim:mix([.95697,-.02263,-.01937],[.95744,-.00951,.07586],[.82726,.07886,.05926]),
+    centre:mix([.49087,-.02307,-.05319],[.51255,.05885,.08377],[.42309,.13066,.03539]),
+    edge:mix([.36025,-.02183,-.04565],[.36016,.04235,.03028],[.31442,.09652,.00252])};
+}
+const tint=(lab,alpha=1)=>'oklab('+lab.join(' ')+' / '+alpha+')';
+function drawLife(ctx,frame,cam,t,hosts,follow,aim,guarding) {
+  const {unit,dpr,width,height}=cam;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,width,height);
+  // Zoomed out to the whole map: clip to the world's rectangle so wrapped
+  // copies of a swimmer on the seam appear only inside it.
+  const box=cam.frame;
+  ctx.save();
+  if(box.boxed) {ctx.beginPath();ctx.rect(box.x,box.y,box.w,box.h);ctx.clip();}
+  const circle=(x,y,r,colour,line=0)=>{
+    ctx.beginPath(); ctx.arc(x,y,r,0,TAU);
+    if(line) { ctx.lineWidth=line; ctx.strokeStyle=colour; ctx.stroke(); }
+    else { ctx.fillStyle=colour; ctx.fill(); }
+  };
+  function light(x,y,r,c) {
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,c);g.addColorStop(1,'transparent');
+    circle(x,y,r,g);
+  }
+  function drawAt(p,margin,paint) {
+    const centre=cam.screen(p);
+    for(const dx of [0,-W*unit,W*unit]) for(const dy of [0,-H*unit,H*unit]) {
+      const x=centre.x+dx,y=centre.y+dy;
+      if(x<-margin*unit || y<-margin*unit || x>width+margin*unit || y>height+margin*unit) continue;
+      ctx.save();ctx.translate(x,y);ctx.scale(unit,unit);paint();ctx.restore();
+    }
+  }
+  const colours={starved:'#87b3ce',burst:'#ff5845',seed:'#45ffd1',guard:'#b49aff',purge:'#c6a6ff',split:'#ffe484',arrival:'#f5ce83'};
+  for(const p of frame.events) {
+    const age=(t-p.tick)/HZ, c=colours[p.type];
+    if(!c || age<0 || age>2.1) continue;
+    const purge=p.type==='purge',burst=p.type==='burst'||purge;
+    drawAt(p,p.type==='seed'?frame.rules.radius+15:180,()=>{
+      const f=age/2.1;
+      ctx.globalAlpha=(1-f)**2;
+      const r=12+(burst?146:p.type==='seed'?frame.rules.radius:88)*(1-(1-f)**3);
+      circle(0,0,r,c,1.5);
+      light(0,0,r,c+'75');
+      if(purge) {
+        circle(0,0,r,'#edddff',3.5);
+        circle(0,0,r*.9,'#ad7aff',2);
+        light(0,0,r*1.3,'#bc7dffbd');
+      }
+      if(burst || p.type==='split') {
+        for(let j=0;j<70;j++) {
+          const a=j*2.39996, d=r*(.4+.7*Math.sin(j*14)**2);
+          circle(d*Math.cos(a),d*Math.sin(a),1.2+j%3,c);
+        }
+      }
+    });
+  }
+  for(const p of frame.flows) {
+    const age=(t-p.tick)/40;
+    if(age<0 || age>=1) continue;
+    drawAt(p,Math.hypot(p.dx,p.dy)+20,()=>{
+      ctx.lineCap='round';
+      ctx.globalAlpha=(1-age)**2;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(p.dx,p.dy);
+      for(const [width,alpha] of [[26,'10'],[12,'20'],[3,'aa']]) {
+        ctx.strokeStyle='#ffda86'+alpha;ctx.lineWidth=width;ctx.stroke();
+      }
+    });
+  }
+  // Many swimmers share the fully fed colour. Canvas applies the current
+  // transform when filling, so the same local gradient works at each pose.
+  let healthy;
+  function paintFor(reserve,infection) {
+    const gold=reserve>=.6 && infection<=0;
+    if(gold && healthy) return healthy;
+    const p=velaPalette(reserve,infection),rim=tint(p.rim);
+    const membrane=ctx.createRadialGradient(3,-2,0,0,0,26);
+    membrane.addColorStop(0,tint(p.centre));
+    membrane.addColorStop(.58,tint(p.edge,.86));
+    membrane.addColorStop(.84,tint(p.hue,.77));membrane.addColorStop(1,rim);
+    const paint={red:p.red,hue:tint(p.hue),rim,membrane,glow:tint(p.hue,.38),
+      fine:tint(p.hue,.45),bright:tint(p.hue,.71),cilia:tint(p.rim,.67),dots:tint(p.rim,.8)};
+    if(gold) healthy=paint;
+    return paint;
+  }
+  function vela(h) {
+    const phase=t*.14+h.id*41, growth=h.burden/Math.max(1,h.brood||1);
+    // At overview scale the spacing between cilia is only a few pixels.
+    // Keep full detail for the followed swimmer and when zooming in.
+    const compact=(hosts.length>160 || unit<.45) && unit<1.5 && h.id!==follow;
+    const {red,hue,rim,membrane,glow,fine,bright,cilia,dots}=
+      paintFor(h.reserve,h.infectedAt===null?0:(t-h.infectedAt)/HZ);
+    const size=h.radius/24;
+    if(h.id===follow) {
+      ctx.beginPath(); ctx.arc(0,0,39,-Math.PI/2,TAU*Math.min(1,h.food)-Math.PI/2);
+      ctx.strokeStyle='#8bffdc';ctx.lineWidth=1.6;ctx.stroke();
+      circle(0,0,39,'#ffffff59',1);
+    }
+    if(h.flow) {
+      ctx.save();
+      ctx.globalAlpha=clamp((h.flow.until-t)/FLOW_TICKS,0,1);
+      ctx.rotate(h.flow.angle);
+      light(0,0,75,'#ffcc4477');
+      ctx.strokeStyle='#ffe598';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(35,-8);ctx.lineTo(46,0);ctx.lineTo(35,8);ctx.stroke();
+      ctx.restore();
+    }
+    if(h.guarded) circle(0,0,34+Math.sin(phase),'#ceb2ffad',1.5);
+    if(red) {
+      const pulse=.5+.5*Math.sin(phase*1.7);
+      circle(0,0,32+5*pulse,'rgba(255,95,80,'+red*(.62-pulse*.45)+')',1.6);
+    }
+    ctx.rotate(h.angle);
+    ctx.scale(size*(1+.055*Math.sin(phase)),size*(1-.055*Math.sin(phase)));
+    light(0,0,58,glow);
+    // A fan of filaments streams from the rear.
+    const segments=compact?7:unit<1.5?10:20;
+    for(let j=-3;j<=3;j++) {
+      if(compact && Math.abs(j)===2) continue;
+      ctx.beginPath();
+      const reach=69-10*Math.abs(j)+7*Math.sin(h.id+j);
+      for(let k=0;k<=segments;k++) {
+        const f=k/segments;
+        const length=f*reach;
+        const sweep=h.bend*f*.95;
+        const wave=f*10*Math.sin(phase-f*5+j*.37)+f*f*4*Math.cos(phase*.6+j);
+        const offset=j*(3+1.8*f)+wave;
+        ctx.lineTo(-14-length*Math.cos(sweep)+offset*Math.sin(sweep),
+          length*Math.sin(sweep)+offset*Math.cos(sweep));
+      }
+      ctx.strokeStyle=j%2?fine:bright;ctx.lineWidth=j===0?1.4:.84;ctx.stroke();
+    }
+    const body=new Path2D();
+    // One stroke for all the cilia. Re-parsing the same OKLab colour
+    // and submitting each tiny line separately dominated large colonies.
+    ctx.beginPath();
+    for(let i=0;i<60;i+=compact?2:1) {
+      const a=i*TAU/60;
+      const wave=1+.044*Math.cos(3*a+phase)+.02*Math.sin(a*7-phase);
+      const x=wave*27*Math.cos(a);
+      const y=wave*20*Math.sin(a)*(1+.19*Math.cos(a))+h.bend*.008*x*x;
+      body.lineTo(x,y);
+      const len=1.1+.09*Math.sin(phase*1.2+i*.71);
+      ctx.moveTo(x,y);ctx.lineTo(x*len-1.6,y*len);
+    }
+    ctx.lineWidth=1;ctx.strokeStyle=cilia;ctx.stroke();
+    body.closePath();
+    ctx.fillStyle=membrane;ctx.fill(body);ctx.strokeStyle=rim;ctx.lineWidth=1.7;ctx.stroke(body);
+    ctx.save();ctx.scale(.86,.82);ctx.strokeStyle=hue;ctx.lineWidth=1;ctx.stroke(body);ctx.restore();
+    ctx.beginPath();
+    for(let i=0;i<(compact?8:16);i++) {
+      const a=i*2.4+phase*.043, x=17*Math.cos(a),y=(10+3*Math.sin(i*23))*Math.sin(a);
+      const r=.65+(i%3)*.44;
+      ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU);
+    }
+    ctx.fillStyle=dots;ctx.fill();
+    const x=3+2*Math.sin(phase*.36),y=2*Math.cos(phase*.34);
+    const full=Math.min(1,h.food), pinch=clamp((full-.78)/.22,0,1);
+    const core=4+full*5-pinch*3;
+    light(x,y,core*2.2,hue);
+    for(const sign of pinch?[-1,1]:[1]) {
+      const cx=x+sign*pinch*6;
+      circle(cx,y,core,hue); circle(cx,y,core,rim,1.4);
+      circle(cx+1,y-1,core*.56,rim);
+      circle(cx+2,y-2,core*.27,'white');
+    }
+    if(h.bites.length) {
+      // Local +x is the mouth. Drift rearwards in body space as it turns.
+      ctx.save();ctx.clip(body);
+      for(const {tick,rate} of h.bites) {
+        const f=(t-tick)/36;
+        if(f<0 || f>=1) continue;
+        const lane=[-7,8,-10,4][Math.floor(tick/9)%4];
+        const u=26-46*f,v=lane*(.6+.4*Math.sin(f*Math.PI));
+        ctx.globalAlpha=(.52+.25*rate)*(1-f);
+        circle(u,v,1.8+.6*rate,'#89c89d');
+        circle(u+.3,v-.3,.9,'#c8e2b1');
+      }
+      ctx.restore();
+    }
+    if(red) {
+      ctx.globalAlpha*=red;
+      const n=Math.min(compact?36:100,h.burden);
+      for(let i=0;i<n;i++) {
+        const a=i*2.4+phase*.17,r=Math.sqrt((i+.5)/n);
+        circle(Math.cos(a)*r*19,Math.sin(a)*r*14,2+growth,'#ff3020');
+        circle(Math.cos(a)*r*19-.4,Math.sin(a)*r*14-.4,1,'#ffbaa3');
+      }
+    }
+  }
+  for(const h of hosts) drawAt(h,130,()=>{
+    ctx.save();
+    if(h.ring && h.ring.count===h.burden) {
+      const f=clamp((t-h.ring.start)/(h.ring.end-h.ring.start),0,1);
+      const size=1-.52*f**4;
+      ctx.scale(size,size);
+      ctx.globalAlpha=1-.86*f**4;
+    }
+    vela(h);ctx.restore();
+    if(h.ring) {
+      const {start,end,count}=h.ring;
+      const f=clamp((t-start)/(end-start),0,1);
+      const r=RING_RADIUS-(RING_RADIUS-16)*f;
+      circle(0,0,r,'#d9bcffaf',2);
+      for(let i=0;i<count;i++) {
+        const a=i*TAU/count+.4*f, d=r+3*Math.sin(i*5+t*.3);
+        circle(Math.cos(a)*d,Math.sin(a)*d,1.8,'#dfcfff');
+      }
+    } else if(guarding && h.burden) {
+      ctx.scale(1/unit,1/unit);
+      const quote=guardRoute(h.x,h.y,[],W,H,frame.stats.charges.guard.fill,[h]);
+      const cost=quote.count===h.burden?Math.ceil(100*quote.cost)+'% ink':
+        quote.count?quote.count+' available':'Refilling';
+      const label=h.burden+' Iris needed · '+cost,y=-40*unit-17;
+      ctx.font='600 12px system-ui';ctx.textAlign='center';
+      const w=ctx.measureText(label).width+18;
+      ctx.fillStyle='#130f26e8';ctx.beginPath();ctx.roundRect(-w/2,y-14,w,22,10);ctx.fill();
+      ctx.fillStyle='#e6d5ff';ctx.fillText(label,0,y+1);
+    }
+  });
+  if(aim?.stroke) {
+    const ring=aim.stroke.ring;
+    if(ring && !aim.stroke.target?.ring) drawAt(ring,65,()=>{
+      ctx.setLineDash([6,4]);
+      circle(0,0,ring.radius,aim.stroke.count?aim.colour:'#ff997b',1.5/unit);
+      ctx.setLineDash([]);
+      if(aim.stroke.target) return;
+      const amount=aim.stroke.cost*100;
+      const label=aim.stroke.count?(amount<.1?'<0.1':amount.toFixed(1))+'% ink':'Refilling';
+      ctx.scale(1/unit,1/unit);
+      ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
+      ctx.shadowBlur=5;ctx.shadowColor='black';ctx.fillText(label,0,ring.radius*unit+17);
+    });
+    ctx.lineCap='round';
+    for(const a of aim.stroke.segments||[]) drawAt(a,a.size+6,()=>{
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(a.dx,a.dy);
+      ctx.lineWidth=5;ctx.strokeStyle=aim.colour;ctx.stroke();
+    });
+  } else if(aim) drawAt(aim,aim.radius+5,()=>{
+    circle(0,0,aim.radius,aim.colour+'24');
+    circle(0,0,aim.radius,aim.colour+'ac',1/unit);
+    circle(0,0,2/unit,aim.colour);
+  });
+  ctx.restore();
+}
+const $=id=>document.getElementById(id);
+function fail(e) {
+  $('fail').hidden=false;
+  $('fail').textContent=String(e.stack||e.message||e);
+  document.body.dataset.state='failed';
+}
+window.addEventListener('error',e=>fail(e.error||e));
+window.addEventListener('unhandledrejection',e=>fail(e.reason));
+$('water').addEventListener('webglcontextlost',e=>fail('Graphics context lost. Reload to restart the world.'));
+const water=createWater($('water')), ctx=$('life').getContext('2d');
+const worker=new Worker(URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'})));
+worker.onerror=fail;
+const query=new URLSearchParams(location.search);
+const levelButton=$('level'),picker=$('levels');
+let profile={level:1,mastered:0};
+try {
+  const saved=JSON.parse(localStorage.getItem('plosali.progress'));
+  if(Number.isInteger(saved?.mastered) && saved.mastered>=0 && saved.mastered<=5 &&
+    Number.isInteger(saved.level) && saved.level>=0 && saved.level<=Math.min(5,saved.mastered+1))
+    profile={level:saved.level,mastered:saved.mastered};
+} catch {} // Local files or private browsing can block storage.
+function remember(s) {
+  profile={level:s.level,mastered:Math.max(profile.mastered,s.mastered)};
+  try { localStorage.setItem('plosali.progress',JSON.stringify(profile)); } catch {}
+}
+function openPicker(open) {
+  picker.hidden=!open;
+  levelButton.setAttribute('aria-expanded',open);
+  if(open) {
+    $('hint').hidden=true;
+    $('mission').setAttribute('aria-expanded',false);
+  }
+}
+levelButton.onclick=()=>{if(!replaying && frame) openPicker(picker.hidden);};
+addEventListener('pointerdown',e=>{
+  if(!picker.hidden && !picker.contains(e.target) && e.target!==levelButton) openPicker(false);
+});
+function showLevels({level,mastered},goals) {
+  levelButton.textContent=level?'L'+level:'Aq';
+  levelButton.title=level?'Level '+level:'Aquarium';
+  levelButton.setAttribute('aria-label',levelButton.title+' · Choose level');
+  picker.replaceChildren();
+  goals.forEach((goal,i)=>{
+    const b=document.createElement('button'),description=document.createElement('small');
+    b.disabled=i>mastered+1;
+    b.setAttribute('aria-pressed',i===level);
+    b.textContent=i?'Level '+i:'Aquarium';
+    description.textContent=!i?'Hands off':b.disabled?'Locked · hold '+goals[i-1]+' on L'+(i-1):
+      i<=mastered?'Mastered':'Hold '+goal+' for 60 s';
+    b.append(description);
+    b.onclick=()=>{
+      openPicker(false);
+      if(!replaying && i!==level) send({cast:{tool:'level',x:i,y:0}});
+      levelButton.focus({preventScroll:true});
+    };
+    picker.append(b);
+  });
+}
+let initialRules;
+const tools=['lure','guard','seed'];
+const revision='3b4ef153e07b';
+const parameters={
+  population:['Starting particles',3,600000,1], hosts:['Starting Vela',0,1024,1],
+  regrow:['Grass delay (seconds)',1,180,1],
+  radius:['Fertiliser radius',0,1102,1], fertile:['Seconds saved at centre',0,180,.05],
+  hunt:['Hunting strength',0,1,.001], competition:['Crowding penalty',0,10,.05],
+  entry:['Entry probability',0,1,.00001], incubation:['Seconds to burst',.05,300,.05],
+  brood:['Flare per burst',1,5000,1],meal:['Mint per division',1,10000,1],
+  stamina:['Seconds a full Vela lasts',1,600,1], budding:['Reserve kept when budding',0,1,.01],
+  bite:['Mint bite chance per tick',0,1,.01], gestation:['Seconds between divisions',0,600,1],
+  scent:['Flare pull to one Vela',0,10,.1], swarm:['Flare pull to colonies',0,10,.1],
+  dose:['Flare to double entry chance',1,100000,1]
+};
+for(const [key,[name,min,max,step]] of Object.entries(parameters)) {
+  const label=document.createElement('label');
+  label.textContent=name;
+  const input=document.createElement('input');
+  Object.assign(input,{id:'rule-'+key,type:'number',min,max,step,required:true});
+  label.append(input);$('params').append(label);
+}
+function showRules(r) {
+  $('emitter').checked=r.emitter;
+  for(const key in parameters) $('rule-'+key).value=r[key];
+}
+const cam={
+  x:W/2,y:H/2,zoom:1,vx:0,vy:0,
+  size() {
+    this.width=innerWidth; this.height=innerHeight;
+    this.dpr=Math.min(2,devicePixelRatio);
+    this.cover=Math.max(innerWidth/W,innerHeight/H);
+    // Zoom out until the whole wrapped world fits once, letterboxed.
+    this.min=Math.min(innerWidth/W,innerHeight/H)/this.cover;
+    this.zoom=clamp(this.zoom,this.min,3);
+    for(const canvas of [$('water'),$('life')]) {
+      canvas.width=Math.round(innerWidth*this.dpr);
+      canvas.height=Math.round(innerHeight*this.dpr);
+    }
+  },
+  get unit() { return this.cover*this.zoom; },
+  // The world's on-screen rectangle when it is smaller than the screen.
+  get frame() {
+    const w=Math.min(this.width,W*this.unit),h=Math.min(this.height,H*this.unit);
+    return {x:(this.width-w)/2,y:(this.height-h)/2,w,h,boxed:w<this.width-.5||h<this.height-.5};
+  },
+  get projection() { return [this.x/W,this.y/H,W*this.unit/this.width,H*this.unit/this.height]; },
+  screen(p) {
+    return {x:this.width/2+delta(p.x-this.x,W)*this.unit,
+            y:this.height/2+delta(p.y-this.y,H)*this.unit};
+  },
+  world(x,y) {
+    return {x:wrap(this.x+(x-this.width/2)/this.unit,W),
+            y:wrap(this.y+(y-this.height/2)/this.unit,H)};
+  },
+  anchor(p,x,y,zoom=this.zoom) {
+    this.zoom=clamp(zoom,this.min,3);
+    this.x=wrap(p.x-(x-this.width/2)/this.unit,W);
+    this.y=wrap(p.y-(y-this.height/2)/this.unit,H);
+  },
+  stop() { this.vx=this.vy=0; }
+};
+cam.size();
+addEventListener('resize',()=>cam.size());
+
+let frame=null,paused=query.has('paused'),speed=1,follow=null,selected=null,lastPower="lure",pointer=null;
+let replaying=false,history=[],actions=[],lastTick=0,lastUpdate=0,workMs=0,fps=0;
+let pending=0,queue=Promise.resolve(),debt=0,cancelReplay=false;
+let inFlight=0,displayed=[],poseTime=0;
+function send(command) {
+  pending++;
+  const result=queue.then(()=>new Promise((resolve,reject)=>{
+    worker.onmessage=({data})=>{
+      if(data.error) { reject(Error(data.error));return; }
+      try {
+        if(command.reset) {
+          water.reset(); history=[]; actions=[]; lastTick=-1; follow=null;
+          poseTime=0; cam.stop(); cam.x=W/2; cam.y=H/2; cam.zoom=1;
+          initialRules={...data.rules};
+          $('worldSeed').value=data.seed;
+          openPicker(false);
+        }
+        const changed=data.action?.tool==='level';
+        const mastered=!command.reset && data.stats.mastered>frame.stats.mastered;
+        if(command.reset || changed || mastered) showLevels(data.stats,data.goals);
+        if(!replaying && (changed || mastered)) remember(data.stats);
+        if(command.reset || changed) {
+          showRules(data.rules);
+          $('rule-swarm').parentElement.hidden=!!data.stats.level;
+          $('broodCount').textContent=data.rules.brood;
+          $('delay').textContent=data.rules.regrow;
+          $('fertile').textContent=data.rules.fertile;
+        }
+        const oldCycles=command.reset?0:frame.stats.cycles;
+        recordPose(data,command.reset);
+        inFlight=0;
+        frame=data;
+        if(command.cast && data.ok) actions.push(data.action);
+        if(command.steps) workMs=data.elapsed/command.steps;
+        if(!data.ok) toast(command.cast?.tool==='level'?'Level unavailable':command.cast?.tool==='guard'?'Guard ink is refilling':'Waiting for a charge');
+        // Fast-forwarded snapshots are too far apart to leave a trail.
+        if(command.steps>6) water.reset();
+        water.deposit(data);
+        lastUpdate=performance.now();
+        const s=data.stats;
+        if(!history.length || s.tick-history.at(-1).tick>=HZ) {
+          history.push(s); if(history.length>120) history.shift();
+        }
+        const warning=data.events.findLast(e=>e.tick>lastTick && ['infection','lowGrass','starved','burst','purge'].includes(e.type));
+        if(!replaying && mastered) {
+          toast('Level '+s.mastered+' mastered · '+(s.mastered===5?'All levels complete':'Level '+(s.mastered+1)+' unlocked'));
+        } else if(!replaying && warning) {
+          toast({purge:'Infection purged · +'+warning.value+' Iris · +25 pts',lowGrass:'Grass running out · bust coming',starved:'A Vela starved',
+            infection:'Vela infected · '+data.rules.incubation+' s',burst:'Vela burst · '+warning.value+' Flare'}[warning.type]);
+        } else if(!replaying && s.cycles>oldCycles) {
+          const q=s.lastShortage;
+          toast('Recovery · '+q.alive+' of '+q.initial+' Vela survived');
+        } else if(!replaying) {
+          const goal=data.events.findLast(e=>e.type==='goal' && e.tick>lastTick);
+          if(goal) toast('Milestone · +'+goal.value+' pts');
+        }
+        lastTick=s.tick;
+        sync();
+        $('loading').hidden=true;
+        document.body.dataset.state='running';
+        resolve(s);
+      } catch(e) { reject(e); }
+    };
+    const buffer=command.reset?undefined:frame?.packed.buffer;
+    worker.postMessage({...command,buffer},buffer?[buffer]:[]);
+  }));
+  queue=result.catch(e=>{if(!command.reset || !frame) fail(e);}).finally(()=>pending--);
+  return result;
+}
+function reset(seed=42,rules={}) {
+  if(!Number.isSafeInteger(seed)) throw Error('Seed must be an integer');
+  debt=0;select(null);wake();
+  clearTimeout(toastTimer);
+  $('toast').style.opacity=0;
+  return send({reset:true,seed,rules});
+}
+function pause(v) {
+  paused=v;debt=0;
+  document.body.classList.toggle('stopped',v);
+  $('pause').title=(v?'Resume':'Pause')+' (Space)';
+  $('pause').setAttribute('aria-label',v?'Resume':'Pause');
+  wake();
+}
+const snapshot=()=>({version:1,revision,seed:frame.seed,rules:{...initialRules},tick:frame.stats.tick,actions:structuredClone(actions)});
+async function replay(log) {
+  if(log?.revision!==revision) throw Error('Replay needs the original engine version');
+  if(replaying || log?.version!==1 || !Array.isArray(log.actions) || !Number.isSafeInteger(log.tick) || log.tick<0 ||
+    !Number.isSafeInteger(log.seed) || !log.rules || typeof log.rules!=='object' ||
+    log.actions.some((a,i)=>!Number.isInteger(a.tick)||a.tick<(log.actions[i-1]?.tick||0)||a.tick>log.tick||
+      (!tools.includes(a.tool) && a.tool!=='restart' && a.tool!=='level')||!Number.isFinite(a.x+a.y)||a.x<0||a.x>=W||a.y<0||a.y>=H)) throw Error('Invalid replay');
+  replaying=true;cancelReplay=false;$('cancel').hidden=false;
+  clearTimeout(toastTimer);
+  pause(true);
+  try {
+    await reset(log.seed,log.rules);
+    for(const action of [...log.actions,{tick:log.tick}]) {
+      while(lastTick<action.tick) {
+        $('toast').textContent='Replaying '+lastTick+' / '+log.tick;
+        $('toast').style.opacity=1;
+        await send({steps:Math.min(30,action.tick-lastTick)});
+        if(cancelReplay) {toast('Replay stopped');return frame.stats;}
+      }
+      if(action.tool) {
+        const n=actions.length;
+        await send({cast:action});
+        if(actions.length===n || actions.at(-1).ink!==action.ink) throw Error('Invalid replay action');
+      }
+    }
+    toast('Replay complete');
+    return frame.stats;
+  } finally { replaying=false;$('cancel').hidden=true; }
+}
+function step(n=1) {
+  if(!Number.isInteger(n)||n<=0||n>10000) throw Error('Step count must be 1 to 10000');
+  pause(true);return send({steps:n});
+}
+window.plosali={
+  palette:velaPalette,stats:()=>structuredClone(frame.stats), hosts:()=>structuredClone(frame.hosts),
+  events:()=>structuredClone(frame.events), screen:p=>cam.screen(p), world:(x,y)=>cam.world(x,y),
+  camera:()=>({x:cam.x,y:cam.y,zoom:cam.zoom,unit:cam.unit,follow}),
+  snapshot,reset,step,replay,pause:(v=true)=>pause(v),cast:(tool,x,y,path)=>send({cast:{tool,x,y,path}}),
+  performance:()=>({fps,workMs}), view:()=>({tick:poseTime,hosts:structuredClone(displayed)})
+};
+let toastTimer;
+function toast(text) {
+  clearTimeout(toastTimer);
+  $('toast').textContent=text;
+  $('toast').style.opacity=1;
+  toastTimer=setTimeout(()=>$('toast').style.opacity=0,2400);
+}
+function sync() {
+  const s=frame.stats, g=frame.goal;
+  $('mission').title=g.hint;
+  $('score').textContent=s.points.toLocaleString('en-NZ')+' PTS';
+  $('title').textContent=g.title;
+  $('hint').textContent=g.hint;
+  $('amount').textContent='Vela '+s.hosts+(g.target?' / '+g.target:'');
+  $('hold').hidden=!s.level;
+  const held=s.level>s.mastered?s.masteryTicks:s.held;
+  $('hold').style.setProperty('--fill',100*held/(60*HZ)+'%');
+  const counts=[s.hosts,...s.counts];
+  const auto=!s.level && frame.rules.emitter;
+  $('lost').hidden=!s.lost || auto;
+  if(s.lost) {
+    $('toast').style.opacity=0;
+    const {tier,best,seconds,points}=s.lost;
+    $('summary').textContent='Target '+tier+' · Best '+best+' Vela · '+Math.floor(seconds)+' s · '+points+' pts';
+    $('again').textContent='Tap to start again';
+  }
+  $('grassLevel').textContent=Math.round(s.grass*100)+'%';
+  document.querySelectorAll('#census strong').forEach((el,i)=>el.textContent=counts[i].toLocaleString('en-NZ'));
+  const seed=$('seed'),charge=s.charges.seed;
+  seed.classList.toggle('ready',charge.count>0);
+  seed.style.setProperty('--fill',charge.fill*100+'%');
+  seed.querySelector('b').textContent=charge.count;
+  seed.querySelector('small').textContent=charge.left?Math.ceil(charge.left)+' s':'Ready';
+  inkGauge(s.charges.guard.fill);
+  if(!$('lab').hidden) diagnostics();
+}
+function inkGauge(fill) {
+  const b=$('guard');
+  b.classList.toggle('ready',fill>=1/3000);
+  b.style.setProperty('--fill',100*fill+'%');
+  b.querySelector('small').textContent=Math.round(fill*100)+'%';
+}
+function diagnostics() {
+  const s=frame.stats;
+  $('stats').textContent=[
+    'Seed '+frame.seed+'   Tick '+s.tick+'   '+(s.tick/HZ).toFixed(1)+' s',
+    fps+' fps    '+workMs.toFixed(1)+' ms / step',
+    'Living         '+s.counts.reduce((a,b)=>a+b),
+    'Vela           '+s.hosts+' ('+s.infected+' infected)',
+    'Hungry         '+s.hungry+'    Starved '+s.starved,
+    'Recoveries     '+s.cycles,
+    ...(s.lastShortage?['Last survivors '+s.lastShortage.alive+'/'+s.lastShortage.initial]:[]),
+    'Exposures      '+s.contacts,
+    'Entries        '+s.infections+'    From Mint '+s.conversions,
+    'Bursts         '+s.bursts+'    Splits '+s.splits,
+    'Purges         '+s.purges+'    Iris released '+s.blooms,
+    'Released       '+s.released+'    Guard Iris '+s.guards,
+    'Starved Iris   '+s.irisStarved,
+    'Starved Flare  '+s.flareStarved,
+    'Fertilised     '+s.fertilised,
+    'Emitter        '+s.immigrants.join(' / '),
+    'Vela arrivals  '+s.arrivals,
+    'Population (colour) · grass (white)'
+  ].join('\n');
+  const c=$('plot').getContext('2d'); c.clearRect(0,0,480,120);
+  for(const [i,colour] of ['#63f6cf','#baa7ff','#ff806b','#ffffff88'].entries()){
+    c.beginPath();c.strokeStyle=colour;c.lineWidth=2;
+    history.forEach((h,j)=>c.lineTo(j*4,118-114*(i===3?h.grass:h.counts[i]/frame.rules.population)));
+    c.stroke();
+  }
+}
+const mode=$('mode'),hand=mode.firstElementChild;
+mode.onclick=()=>{if(!replaying)select(selected?null:lastPower);};
+function select(tool) {
+  for(const c of contacts.values()) c.cancelled=true;
+  if(tool) lastPower=tool;
+  mode.firstElementChild.replaceWith(tool?$(tool).querySelector('svg').cloneNode(true):hand);
+  mode.lastElementChild.textContent=tool?'Power':'Move';
+  mode.className='glass'+(tool?' '+$(tool).classList[0]:'');
+  mode.setAttribute('aria-pressed',!!tool);
+  mode.title=tool?'Switch to Move (Q)':'Use '+lastPower+' (Q)';
+  mode.setAttribute('aria-label',(tool?'Power · '+tool:'Move')+' · '+mode.title);
+  cancelTap(); drawing=null; selected=tool;
+  if(frame) inkGauge(frame.stats.charges.guard.fill);
+  for(const id of tools) $(id).setAttribute('aria-pressed',id===selected);
+  $('life').style.cursor=tool?'crosshair':'';
+  if(tool) toast({lure:'Drag to herd Vela and Iris',guard:'Drag a fence · Double-tap to ring',seed:'Tap bare ground to speed regrowth'}[tool]);
+}
+let activity=performance.now();
+function wake() {
+  activity=performance.now();document.body.classList.remove('idle');
+}
+function toggleLab() {
+  $('lab').hidden=!$('lab').hidden;
+  if(frame) sync();
+}
+function full() {
+  if(!document.fullscreenEnabled) return toast('Full screen unavailable');
+  const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  action?.catch(()=>toast('Full screen unavailable'));
+}
+function cycleSpeed() {
+  speed=speed===1 ? 2 : speed===2 ? .5 : 1;
+  $('speed').textContent=speed+'×';
+}
+$('speed').onclick=cycleSpeed;
+$('full').onclick=full;
+$('pause').onclick=()=>{ if(!replaying) pause(!paused); };
+$('guide').onclick=()=>$('book').showModal();
+$('book').querySelector('button').onclick=()=>$('book').close();
+$('book').onclose=wake;
+$('debug').onclick=toggleLab;
+$('lab').querySelector('button').onclick=toggleLab;
+$('tracker').querySelector('button').onclick=()=>follow=null;
+$('step').onclick=()=>{if(!replaying)step();};
+$('reset').onclick=()=>{
+  const seed=$('worldSeed').valueAsNumber;
+  if(!Number.isSafeInteger(seed)) {toast('Enter a whole number');return;}
+  const rules={level:frame.stats.level,mastered:frame.stats.mastered,emitter:$('emitter').checked};
+  for(const key in parameters) {
+    const input=$('rule-'+key);
+    if(!input.checkValidity()) {
+      $('tuning').open=true;input.reportValidity();return;
+    }
+    rules[key]=input.valueAsNumber;
+  }
+  if(!replaying) reset(seed,rules).catch(e=>toast(e.message));
+};
+$('defaults').onclick=()=>showRules(frame.defaults);
+$('cancel').onclick=()=>cancelReplay=true;
+$('save').onclick=()=>{
+  if(!frame || replaying)return;
+  const a=document.createElement('a');
+  a.download='plosali-'+frame.seed+'-'+lastTick+'.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('load').onclick=()=>$('input').click();
+$('input').onchange=async()=>{
+  const file=$('input').files[0]; if(!file)return;
+  try {await replay(JSON.parse(await file.text()));} catch(e) {toast(e.message);}
+  $('input').value='';
+};
+$('lost').onclick=()=>{if(!replaying && frame.stats.lost) send({cast:{tool:'restart',x:0,y:0}});};
+$('mission').onclick=()=>{
+  $('hint').hidden=!$('hint').hidden;
+  $('mission').setAttribute('aria-expanded',!$('hint').hidden);
+};
+const life=$('life'), contacts=new Map();
+let first=null,ghost=null,drawing=null;
+function cancelTap() {
+  clearTimeout(first?.timer);
+  first=ghost=null;
+}
+const position=e=>({x:e.clientX,y:e.clientY});
+const separation=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const middle=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+function targetAt(p) {
+  const target=cam.world(p.x,p.y);
+  let near=Math.max(36,22/cam.unit);
+  let id=null;
+  for(const h of displayed) {
+    const d=Math.hypot(delta(target.x-h.x,W),delta(target.y-h.y,H));
+    if(d<near) {near=d;id=h.id;}
+  }
+  return id;
+}
+for(const id of tools) {
+  const button=$(id);
+  const icon=button.querySelector('svg'), key=button.querySelector('kbd');
+  const name=button.textContent.trim().slice(0,-1);
+  button.innerHTML='<span class="dial"><b></b></span><span>'+name+'<small></small></span>';
+  button.firstChild.prepend(icon);button.append(key);
+  if(id==='lure') button.querySelector('small').textContent='Drag';
+  button.onclick=()=>{if(!replaying)select(id);};
+}
+addEventListener('pointermove',e=>{
+  wake();
+  pointer=e.target===life && e.pointerType!=='touch'?position(e):null;
+});
+addEventListener('pointerdown',wake);
+life.oncontextmenu=e=>e.preventDefault();
+life.onwheel=e=>{
+  e.preventDefault();wake();cam.stop();
+  const step=e.deltaY*(e.deltaMode?16:1), zoom=cam.zoom*Math.exp(-step*.0015);
+  // While following, zoom about the followed Vela instead of letting go.
+  if(follow) cam.zoom=clamp(zoom,cam.min,3);
+  else cam.anchor(cam.world(e.clientX,e.clientY),e.clientX,e.clientY,zoom);
+};
+life.onpointerdown=e=>{
+  if(!frame || contacts.size>=2 || e.button) return;
+  if(e.isTrusted) life.setPointerCapture(e.pointerId);
+  cam.stop();
+  const second=first && e.timeStamp-first.time<=310 && separation(first,position(e))<=24;
+  cancelTap();
+  if(!replaying && selected) {
+    if(selected==='lure' || selected==='guard') drawing=[cam.world(e.clientX,e.clientY)];
+    ghost=position(e);
+  }
+  contacts.set(e.pointerId,{...position(e),start:position(e),time:e.timeStamp,last:e.timeStamp,
+    second,waking:document.body.classList.contains('idle')});
+  if(contacts.size===2) {
+    drawing=ghost=null;inkGauge(frame.stats.charges.guard.fill);
+    for(const c of contacts.values()) c.moved=c.pinched=true;
+  }
+};
+// Coalesce live Lure samples while the worker is busy. Retain the last
+// endpoint so the next timed action continues without a gap.
+function flushFlow() {
+  if(selected!=='lure' || !drawing || drawing.length<2) return;
+  send({cast:{tool:'lure',...drawing[0],path:drawing.slice(1)}});
+  drawing=[drawing.at(-1)];
+}
+life.onpointermove=e=>{
+  const c=contacts.get(e.pointerId);
+  if(!c) return;
+  const p=position(e);
+  if(!c.moved && separation(c.start,p)<=6) return;
+  c.moved=true;
+  if(contacts.size===2) {
+    const other=[...contacts.values()].find(q=>q!==c);
+    const from=middle(c,other), to=middle(p,other);
+    const zoom=cam.zoom*separation(p,other)/Math.max(1,separation(c,other));
+    cam.stop();
+    // A pinch while following only zooms, so the camera keeps tracking.
+    if(follow) cam.zoom=clamp(zoom,cam.min,3);
+    else cam.anchor(cam.world(from.x,from.y),to.x,to.y,zoom);
+  } else if(c.pinched || c.cancelled) return;
+  else if(drawing) {
+    const last=cam.screen(drawing.at(-1));
+    if(separation(p,last)>2 && drawing.length<1024) drawing.push(cam.world(p.x,p.y));
+  } else if(!selected) {
+    follow=null;
+    const dt=Math.max(8,e.timeStamp-c.last);
+    cam.anchor(cam.world(c.x,c.y),p.x,p.y);
+    cam.vx=clamp((c.x-p.x)/dt,-1,1)/cam.unit;
+    cam.vy=clamp((c.y-p.y)/dt,-1,1)/cam.unit;
+  }
+  Object.assign(c,p,{last:e.timeStamp});
+};
+life.onpointerup=life.onpointercancel=e=>{
+  const c=contacts.get(e.pointerId);
+  if(!c) return;
+  contacts.delete(e.pointerId);
+  if(e.type==='pointercancel' || c.pinched || e.timeStamp-c.last>75) cam.stop();
+  const p=position(e);
+  const valid=e.type==='pointerup' && !c.pinched && !c.cancelled && !replaying;
+  if(valid && drawing && c.moved && separation(cam.screen(drawing.at(-1)),p)>2 && drawing.length<1024)
+    drawing.push(cam.world(p.x,p.y));
+  if(valid) flushFlow();
+  const path=drawing;
+  drawing=ghost=null;
+  if(path) inkGauge(frame.stats.charges.guard.fill);
+  if(!valid) return;
+  if(c.moved) {
+    if(selected==='guard' && path?.length>1) send({cast:{tool:selected,...path[0],path:path.slice(1)}});
+    return;
+  }
+  if(separation(c.start,p)>6 || e.timeStamp-c.time>=450) return;
+  if(!selected) { if(!c.waking) follow=targetAt(p);return; }
+  if(selected==='guard' && !c.second) {
+    ghost=p;
+    first={...p,time:e.timeStamp,timer:setTimeout(cancelTap,310)};
+  } else if(selected!=='lure') {
+    const h=selected==='guard' && frame.hosts.find(h=>h.id===targetAt(p));
+    const {x,y}=h||cam.world(p.x,p.y);
+    send({cast:{tool:selected,x,y}});
+  } else toast('Drag to herd Vela and Iris');
+};
+addEventListener('keydown',e=>{
+  wake();
+  if($('book').open || e.target.tagName==='INPUT' || e.ctrlKey || e.altKey || e.metaKey || e.repeat)return;
+  const k=e.key.toLowerCase();
+  if(k===' ') { e.preventDefault(); $('pause').click(); }
+  if(k==='q')mode.click();
+  if(k==='f')full();
+  if(k==='s')cycleSpeed();
+  if(k==='d')toggleLab();
+  if(k==='?')$('guide').click();
+  if(k==='.' && !replaying)step();
+  if(k==='escape' && !picker.hidden) {openPicker(false);levelButton.focus();return;}
+  if(k==='escape'){select(null);follow=null;$('lab').hidden=true;}
+  if(!replaying && ['1','2','3'].includes(k)) select(tools[Number(k)-1]);
+});
+let previous=performance.now(), frames=0, measure=previous;
+function animate(now) {
+  const ms=clamp(now-previous,0,150);
+  previous=now;
+  frames++;
+  if(now-measure>=1000) {
+    fps=Math.round(frames*1000/(now-measure));measure=now;frames=0;
+  }
+  if(frame) {
+    if(!paused && !replaying) {
+      debt=Math.min(3,debt+ms*speed*HZ/1000);
+      if(!pending && debt>=1) {
+        const steps=Math.floor(debt);
+        debt-=steps;inFlight=steps;send({steps});
+      }
+    }
+    if(!pending && !replaying) flushFlow();
+    // Keep two ticks in hand for interpolation, allowing for work already
+    // requested. Never run backwards on a resume or show a predicted turn.
+    poseTime=paused?lastTick:clamp(lastTick+inFlight+debt-2,poseTime,lastTick);
+    displayed=swimmers(poseTime);
+    const h=displayed.find(h=>h.id===follow);
+    if(!h) follow=null;
+    $('tracker').hidden=!h;
+    if(h) {
+      const label=h.infectedAt!==null?'Infected · '+Math.ceil(frame.rules.incubation-(lastTick-h.infectedAt)/HZ)+' s':
+        h.reserve<.3?'Hungry':h.food>=1?'Ready to divide':lastTick-h.lastBite<10?'Feeding':'Swimming';
+      $('tracker').firstElementChild.textContent='Gen '+h.generation+' · '+Math.floor((lastTick-h.born)/HZ)+' s · '+h.eaten+' Mint · '+label;
+    }
+    if(h && !drawing) {
+      const blend=1-Math.exp(-ms/180);
+      cam.x=wrap(cam.x+delta(h.x-cam.x,W)*blend,W);
+      cam.y=wrap(cam.y+delta(h.y-cam.y,H)*blend,H);
+    } else if(!contacts.size) {
+      const coast=Math.exp(-ms/105);
+      cam.x=wrap(cam.x+cam.vx*105*(1-coast),W);
+      cam.y=wrap(cam.y+cam.vy*105*(1-coast),H);
+      cam.vx*=coast; cam.vy*=coast;
+    }
+    if(!paused && !replaying && !$('book').open && $('lab').hidden && picker.hidden && !contacts.size && now-activity>5200) document.body.classList.add('idle');
+    const i=tools.indexOf(selected);
+    const cursor=ghost||pointer;
+    const aim=(drawing||cursor) && selected && !document.body.classList.contains('idle')?
+      {...(drawing?.at(-1)||cam.world(cursor.x,cursor.y)),path:drawing,radius:[LURE_RADIUS,0,frame.rules.radius][i],colour:['#ffda86','#baa7ff','#63f6cf'][i]}:null;
+    if(aim && selected==='guard') {
+      if(drawing) Object.assign(aim,drawing[0]);
+      const ink=frame.stats.charges.guard.fill;
+      aim.stroke=guardRoute(aim.x,aim.y,drawing?.slice(1)||[],W,H,ink,frame.hosts);
+      if(drawing?.length>1) inkGauge(Math.max(0,ink-aim.stroke.cost));
+    }
+    const dt=paused?0:clamp((now-lastUpdate)*speed*HZ/1000,0,1);
+    water.render(cam,dt);
+    drawLife(ctx,frame,cam,poseTime,displayed,document.body.classList.contains('idle')?null:follow,aim,selected==='guard' && !document.body.classList.contains('idle'));
+  }
+  requestAnimationFrame(animate);
+}
+pause(paused);
+const initialSeed=Number(query.get('seed')||42);
+reset(Number.isSafeInteger(initialSeed)?initialSeed:42,{...profile,emitter:query.get('emitter')!=='off'});
+requestAnimationFrame(animate);</script>
+</body></html>
