@@ -11,18 +11,22 @@
 <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M6 22l7-8 5 5 8-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem('markets-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
 <!-- Built by src/build.py from src/dashboard.template.html. Edit those, not this file. -->
 <style>
 :root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.1);
 --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--hit:#dc3c3d;--close:#fbb315;--no:#8a8a8a;--good:#257de0}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#a3a3a3;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#a3a3a3;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);
 --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--good:#338ced}}
+:root[data-theme=dark]{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#a3a3a3;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--good:#338ced}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1240px;margin:0 auto;padding:28px 16px 64px}
 h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}h2{font-size:21px;line-height:1.3;margin:0 0 4px}h3{font-size:16px;line-height:1.35;margin:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:10px}.head h1{margin:0}
 p{margin:0}.muted{color:var(--ink2);font-size:14px}a{color:inherit;text-underline-offset:2px}
 .lead{max-width:68ch}.lead+.lead{margin-top:10px}
 section.part{margin-top:32px;scroll-margin-top:112px}.part>.muted{max-width:72ch;margin-bottom:14px}
@@ -77,7 +81,7 @@ footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--grid)}footer 
 <body>
 <main>
 <header>
-<h1>Markets check</h1>
+<div class="head"><h1>Markets check</h1><div class="seg" role="group" aria-label="Colours" id="theme"></div></div>
 <p class="lead">A weekly look at shares, borrowing costs and gold, built from public data. <b>Most of it measures the United States</b>, and every chart is labelled with the place it covers.</p>
 <p class="lead muted">Why so much US? American interest rates and share prices affect mortgage rates, KiwiSaver and pension funds in New Zealand, Ireland and most other places. The figures closest to home have <a href="#new-zealand-and-ireland">their own section</a>.</p>
 <p class="muted" id="asof" style="margin-top:10px"></p>
@@ -145,6 +149,11 @@ const redraw=()=>cards.forEach(f=>f());
 const seg=(box,opts,get,set)=>{const mark=()=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',opts[i][1]===get()));
  for(const[name,v]of opts){const b=el('button',{type:'button'},name);b.onclick=()=>set(v);box.append(b)}mark();return mark};
 const markRange=seg($('range'),RANGES,()=>years,v=>{years=v;save('years',v);markRange();redraw()});
+// Auto follows the device. The script in <head> applies a saved choice before the page is drawn
+let theme=saved('theme',['light','dark'],'auto');
+const paint=()=>{if(theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;
+ document.querySelectorAll('meta[name=theme-color]').forEach(m=>{const dark=theme==='auto'?m.media.includes('dark'):theme==='dark';m.content=dark?'#0b0b0b':'#f9f9f9'})};
+const markTheme=seg($('theme'),[['Auto','auto'],['Light','light'],['Dark','dark']],()=>theme,v=>{theme=v;save('theme',v);markTheme();paint()});paint();
 const FX=[['US$','USD'],['NZ$','NZD'],['€','EUR']],SIGN={USD:'US$',NZD:'NZ$',EUR:'€'},fxMarks=[];
 const currency=()=>{const b=el('div',{class:'seg',role:'group','aria-label':'Currency'});fxMarks.push(seg(b,FX,()=>cur,v=>{cur=v;save('currency',v);fxMarks.forEach(f=>f());redraw()}));return b};
 
